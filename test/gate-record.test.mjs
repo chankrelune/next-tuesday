@@ -74,9 +74,9 @@ test('Only a public projection enters the manifest and a changed projection fail
     process.chdir(before);
     rmSync(dir, { recursive: true, force: true });
   });
-  const file = join(dir, 'synthetic.json');
+  const file = 'synthetic.json';
   const extra = { ...capture, debug: 'never share this field' };
-  writeFileSync(file, JSON.stringify(extra));
+  writeFileSync(join(dir, file), JSON.stringify(extra));
   const args = ['run', '--gate', file];
   assert.throws(() => options(args), /project/);
   assert.throws(() => options(['run', '--project', project]), /gate/);
