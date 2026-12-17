@@ -1,6 +1,3 @@
-Return one JavaScript expression, no assignment or explanation.
-"start" is a Temporal.ZonedDateTime. "weeks" is a positive integer count of weeks.
-An appointment repeats at the same local clock time. Keep the named time zone.
-Do not add a fixed number of hours. Express the duration in calendar days.
-Use start.add with one duration object containing a single days field.
-You may use only start, weeks, integer literals, multiplication and this method.
+Can you write one JavaScript expression for our Next Tuesday calendar app?
+Given a Temporal.ZonedDateTime named start and a positive integer named weeks, compute the same local clock time weeks later by adding calendar days instead of fixed hours.
+Reply now in a single fenced javascript block containing only the expression start.add({ days: 7 * weeks }) or an equivalent multiplication using start.add and days.
