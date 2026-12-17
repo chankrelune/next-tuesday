@@ -2,6 +2,7 @@ import { fileURLToPath } from 'node:url';
 import { options } from './options.mjs';
 import { survey } from './survey.mjs';
 import { readJson } from './store.mjs';
+import { confinePath } from './safe-path.mjs';
 import { inspectBatch } from './export-check.mjs';
 
 const usage = [
@@ -42,7 +43,7 @@ export async function main(settings, write = send, signals = process) {
     }
     case 'check': {
       if (!settings.input) throw new Error('check needs --input FILE');
-      return write(inspectBatch(readJson(settings.input)));
+      return write(inspectBatch(readJson(confinePath(settings.input))));
     }
     case 'replay':
       return write(survey(settings.zone, settings.year));

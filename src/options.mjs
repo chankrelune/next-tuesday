@@ -1,5 +1,6 @@
 import { parseArgs } from 'node:util';
 import { readJson } from './store.mjs';
+import { confinePath } from './safe-path.mjs';
 
 function whole(value, name, lower, upper) {
   const number = Number(value);
@@ -10,7 +11,8 @@ function whole(value, name, lower, upper) {
 }
 
 function loadGateData(gatePath, project, revision) {
-  const gateData = gatePath ? readJson(gatePath) : null;
+  const safeGate = gatePath ? confinePath(gatePath) : null;
+  const gateData = safeGate ? readJson(safeGate) : null;
   if (gatePath && !gateData) throw new Error('Missing gate capture');
   if (gateData && (!project || revision === 'local'))
     throw new Error('--gate requires --project and --revision');

@@ -4,6 +4,7 @@ import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { writeFileSync } from 'node:fs';
 import { gateStatus, services, identifier, commit } from '../src/gate.mjs';
+import { confinePath } from '../src/safe-path.mjs';
 
 const routes = {
   branches: 'project_branches/list',
@@ -104,9 +105,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   });
   if (!values.out || !values.project || !values.revision)
     throw new Error('Use --project KEY --revision COMMIT --out NEW.json [--region eu|us]');
+  const outFile = confinePath(values.out);
   const snapshot = await capture(values);
-  writeFileSync(values.out, JSON.stringify(snapshot, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
+  writeFileSync(outFile, JSON.stringify(snapshot, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
   const result = assessed(snapshot, values.revision, values.project);
-  console.log('Public main analysis', snapshot.id, result);
+  const analysisId = String(snapshot.id).replaceAll(/[^A-Za-z0-9_.:-]/g, '');
+  process.stdout.write(JSON.stringify({ analysis: analysisId, result }) + '\n');
   if (result !== 'PASS') process.exitCode = 2;
 }

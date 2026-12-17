@@ -10,6 +10,7 @@ import { audit } from '../src/audit.mjs';
 import { summarize } from '../src/summary.mjs';
 import { fingerprint } from '../src/store.mjs';
 import { explain } from '../src/ambiguity.mjs';
+import { confinePath } from '../src/safe-path.mjs';
 
 // Schema 1 stored minute precision, used compatible disambiguation at targets,
 // and included no question next to a numeric match. This projection is used
@@ -92,5 +93,7 @@ export async function replayArchive(dir, index) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { values } = parseArgs({ options: { from: { type: 'string' }, index: { type: 'string' } } });
   if (!values.from || !/^\d+$/.test(values.index)) throw new Error('Use --from runs/NAME --index 0');
-  console.log(JSON.stringify(await replayArchive(values.from, Number(values.index)), null, 2));
+  process.stdout.write(
+    JSON.stringify(await replayArchive(confinePath(values.from), Number(values.index)), null, 2) + '\n'
+  );
 }

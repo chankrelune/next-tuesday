@@ -7,6 +7,7 @@ import { fingerprint, readJson } from '../src/store.mjs';
 import { matchProposal } from '../src/proposal.mjs';
 import { gateStatus, gatePolicy, publicSnapshot } from '../src/gate.mjs';
 import { inspectJob } from '../src/quality.mjs';
+import { confinePath } from '../src/safe-path.mjs';
 import { checkJournal, lines, roles } from './journal.mjs';
 import { include, finalize, accumulator, reduceRow } from './metrics.mjs';
 
@@ -158,12 +159,17 @@ export async function readPack(dir, retain) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const { summary, progress, recovery } = await readPack(process.argv[2]);
-  console.log(
-    JSON.stringify(
-      { progress, continuous: summary.continuous, journal: summary.events, cut: recovery?.starts },
-      null,
-      2
-    )
-  );
+  const { summary, progress, recovery } = await readPack(confinePath(process.argv[2]));
+  const report = {
+    count: Number(progress.count),
+    jobsMs: Number(progress.jobsMs),
+    total: Number(progress.total),
+    failed: Number(progress.failed),
+    held: Number(progress.held),
+    reason: String(progress.reason ?? ''),
+    continuous: Boolean(summary.continuous),
+    journal: Number(summary.events),
+    cut: Array.isArray(recovery?.starts) ? recovery.starts.map(Number) : undefined,
+  };
+  process.stdout.write(JSON.stringify(report, null, 2) + '\n');
 }

@@ -9,7 +9,7 @@ import {
   mkdtempSync,
   rmSync,
 } from 'node:fs';
-import { join, resolve, relative, dirname, isAbsolute } from 'node:path';
+import { join, relative, dirname, isAbsolute } from 'node:path';
 import { createInterface } from 'node:readline';
 import { createGzip } from 'node:zlib';
 import { pipeline } from 'node:stream/promises';
@@ -17,6 +17,7 @@ import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { readJson, fingerprint } from '../src/store.mjs';
 import { evidenceFile } from '../src/ledger.mjs';
+import { confinePath } from '../src/safe-path.mjs';
 import { readPack } from './validate.mjs';
 
 function* committed(src, count) {
@@ -105,7 +106,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   });
   if (!values.run || !values.out)
     throw new Error('Use --run .state/NAME --out runs/DIR [--cut .state/CUT]');
-  console.log(
-    await snapshot(resolve(values.run), resolve(values.out), values.cut && resolve(values.cut))
+  const result = await snapshot(
+    confinePath(values.run),
+    confinePath(values.out),
+    values.cut && confinePath(values.cut)
   );
+  process.stdout.write(JSON.stringify({ batches: result.batches, cases: result.cases }) + '\n');
 }

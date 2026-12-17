@@ -10,6 +10,7 @@ import { engine } from '../src/runtime.mjs';
 import { registerTools, agentsFor } from '../src/crew.mjs';
 import { parseRevision, buildRunArgs, wantsCut } from '../tools/cut-power.mjs';
 import { publicReader } from '../report/sonar.mjs';
+import { confinePath } from '../src/safe-path.mjs';
 import { localServer } from './local-server.mjs';
 
 function tempDir(t) {
@@ -133,4 +134,14 @@ test('publicReader handles successful and non-OK HTTP responses without network 
 
   globalThis.fetch = async () => ({ ok: false, status: 503, json: async () => ({}) });
   await assert.rejects(read('measures', { component: 'demo' }), /returned 503/);
+});
+
+test('confinePath keeps CLI paths inside the working directory', () => {
+  const root = join(tmpdir(), 'nt-safe-root');
+  assert.equal(confinePath('runs/shift', root), join(root, 'runs', 'shift'));
+  assert.equal(confinePath('.', root), root);
+  assert.throws(() => confinePath('', root), TypeError);
+  assert.throws(() => confinePath('bad\0path', root), TypeError);
+  assert.throws(() => confinePath('../escape.json', root), RangeError);
+  assert.throws(() => confinePath('/etc/passwd', root), RangeError);
 });

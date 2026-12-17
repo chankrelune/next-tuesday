@@ -67,8 +67,13 @@ test('A result is bound to project, revision, time, metric set and exact gate in
   assert.equal(gatePolicy('PASS', capture).action, 'REVIEW_ONLY');
 });
 test('Only a public projection enters the manifest and a changed projection fails validation', (t) => {
+  const before = process.cwd();
   const dir = mkdtempSync(join(tmpdir(), 'nt-gate-'));
-  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  process.chdir(dir);
+  t.after(() => {
+    process.chdir(before);
+    rmSync(dir, { recursive: true, force: true });
+  });
   const file = join(dir, 'synthetic.json');
   const extra = { ...capture, debug: 'never share this field' };
   writeFileSync(file, JSON.stringify(extra));

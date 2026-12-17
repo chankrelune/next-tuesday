@@ -13,7 +13,6 @@ export function request(executable, args, prompt, invoke = spawnSync) {
     env: {
       HOME: process.env.HOME,
       PATH: process.env.PATH,
-      TMPDIR: process.env.TMPDIR,
       TIRION_HOME: process.env.TIRION_HOME,
       TIRION_OFFLINE: '1',
       NO_COLOR: '1',

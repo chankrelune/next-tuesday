@@ -6,6 +6,7 @@ import { gzipSync } from 'node:zlib';
 import { parseArgs } from 'node:util';
 import { auditBoundaries } from './boundaries.mjs';
 import { readPack } from './validate.mjs';
+import { confinePath } from '../src/safe-path.mjs';
 
 const read = (name) => readFileSync(new URL('./ui/' + name, import.meta.url), 'utf8');
 const hash = (text) => "'sha256-" + createHash('sha256').update(text).digest('base64') + "'";
@@ -82,7 +83,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     options: { from: { type: 'string' }, to: { type: 'string' }, lang: { type: 'string' } },
   });
   if (!values.from || !values.to) throw new Error('Use --from runs/NAME --to report.html [--lang zh]');
-  const html = render(await readPack(values.from), values.lang);
-  writeFileSync(values.to, html, { flag: 'wx' });
-  console.log('Wrote ' + Buffer.byteLength(html) + ' bytes');
+  const html = render(await readPack(confinePath(values.from)), values.lang);
+  writeFileSync(confinePath(values.to), html, { flag: 'wx' });
+  process.stdout.write('Wrote ' + Buffer.byteLength(html) + ' bytes\n');
 }

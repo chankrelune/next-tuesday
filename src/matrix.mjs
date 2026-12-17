@@ -11,7 +11,7 @@ export function measured(sample, origin, expected, actual) {
     expected: display(expected),
     actual: display(actual),
     drift,
-    verdict: difference === 0n ? 'pass' : 'drift',
+    verdict: actual.equals(expected) ? 'pass' : 'drift',
   };
 }
 

@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { writeFileSync } from 'node:fs';
 import { readPack } from './validate.mjs';
 import { compare } from '../src/matrix.mjs';
+import { confinePath } from '../src/safe-path.mjs';
 
 const byLocal = T.PlainDateTime.compare;
 const fmt = (p) => p.toString({ smallestUnit: 'minute' });
@@ -168,7 +169,7 @@ export function auditBoundaries(pack) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { values } = parseArgs({ options: { from: { type: 'string' }, out: { type: 'string' } } });
   if (!values.from || !values.out) throw new Error('Use --from runs/NAME --out boundaries.json');
-  const audited = auditBoundaries(await readPack(values.from));
-  writeFileSync(values.out, JSON.stringify(audited, null, 2) + '\n', { flag: 'wx' });
-  console.log(JSON.stringify({ head: audited.head, ...audited.totals }));
+  const audited = auditBoundaries(await readPack(confinePath(values.from)));
+  writeFileSync(confinePath(values.out), JSON.stringify(audited, null, 2) + '\n', { flag: 'wx' });
+  process.stdout.write(JSON.stringify({ head: audited.head, ...audited.totals }) + '\n');
 }

@@ -19,7 +19,7 @@ function tokens(text) {
   // Whitespace may separate tokens but may not join keywords, change a quoted
   // value or turn a return statement into an empty return on a new line.
   const pattern =
-    /\s+|[A-Za-z]+|\d+|===|!==|&&|'(?:wall|elapsed|Unsupported intent)'|"(?:wall|elapsed|Unsupported intent)"|[{}(),.;:*]/gy;
+    /\s+|[A-Za-z]+|\d+|===|!==|&&|'(?:wall|elapsed|Unsupported intent)'|"(?:wall|elapsed|Unsupported intent)"|[{}(),.;:*]/y;
   const found = [];
   while (pattern.lastIndex < text.length) {
     const match = pattern.exec(text);
