@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
 
-export function request(executable, args, prompt) {
-  const result = spawnSync(executable, args, {
+export function request(executable, args, prompt, invoke = spawnSync) {
+  const result = invoke(executable, args, {
     input: prompt,
     encoding: 'utf8',
     timeout: 240000,
@@ -30,6 +30,7 @@ export function request(executable, args, prompt) {
     .filter((row) => row.type === 'text_delta')
     .map((row) => row.data)
     .join('');
-  const usage = rows.find((row) => row.type === 'session_usage')?.data.cost;
+  if (!text.trim()) throw new Error('No Tirion proposal');
+  const usage = rows.find((row) => row.type === 'session_usage')?.data?.cost;
   return { text, input: usage?.input_tokens ?? 0, output: usage?.output_tokens ?? 0 };
 }

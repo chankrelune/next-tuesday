@@ -15,6 +15,7 @@ export function options(args) {
     'model',
     'endpoint',
     'revision',
+    'project',
     'gate',
     'limit',
     'work-seconds',
@@ -39,7 +40,11 @@ export function options(args) {
   const maximum = whole(values.limit ?? (target ? 30000 : 3), 'limit', 1, 30000);
   const gateData = values.gate ? readJson(values.gate) : null;
   if (values.gate && !gateData) throw new Error('Missing gate capture');
+  if (gateData && (!values.project || revision === 'local'))
+    throw new Error('--gate requires --project and --revision');
+  if (!gateData && values.project) throw new Error('--project requires --gate');
   return {
+    project: values.project,
     action: positionals[0],
     name,
     revision,

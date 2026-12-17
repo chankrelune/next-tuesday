@@ -24,22 +24,33 @@ function scratch(t) {
 }
 
 test('No analysis, stale analysis and a failing quality gate do not count as passed', () => {
-  const code = '0123456';
+  const code = 'a'.repeat(40);
+  const project = 'fixture';
   const gate = {
     branch: 'main',
     revision: code,
-    projectStatus: { status: 'OK', conditions: [{ status: 'OK' }] },
+    project,
+    id: 'example',
+    lines: 81,
+    source: 'https://sonarcloud.io',
+    analysedAt: '2026-01-01T00:00:00Z',
+    capturedAt: '2026-01-01T00:01:00Z',
+    projectStatus: {
+      status: 'OK',
+      ignoredConditions: false,
+      conditions: [{ metricKey: 'metric', status: 'OK' }],
+    },
   };
   assert.equal(gateStatus(null, code), 'MISSING');
   assert.equal(gateStatus(gate, 'deadbeef'), 'STALE');
-  assert.equal(gateStatus({ ...gate, branch: 'fix' }, code), 'STALE');
-  assert.equal(gateStatus(gate, code), 'PASS');
+  assert.equal(gateStatus({ ...gate, branch: 'fix' }, code, project), 'STALE');
+  assert.equal(gateStatus(gate, code, project), 'PASS');
   gate.projectStatus.conditions.push({ status: 'ERROR' });
-  assert.equal(gateStatus(gate, code), 'HOLD');
+  assert.equal(gateStatus(gate, code, project), 'HOLD');
   gate.projectStatus.conditions = [];
-  assert.equal(gateStatus(gate, code), 'HOLD');
+  assert.equal(gateStatus(gate, code, project), 'HOLD');
   gate.projectStatus = null;
-  assert.equal(gateStatus(gate, code), 'HOLD');
+  assert.equal(gateStatus(gate, code, project), 'HOLD');
 });
 
 test('A second Date implementation checks UTC instants in an isolated time zone', () => {

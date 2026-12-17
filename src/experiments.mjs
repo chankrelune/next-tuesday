@@ -8,6 +8,7 @@ import { fingerprint } from './store.mjs';
 import { survey } from './survey.mjs';
 import { tuesdays } from './slots.mjs';
 import { minimize } from './minimize.mjs';
+import { correction, repairKey } from './repair.mjs';
 import { underTest as fixed } from './candidate.mjs';
 
 function extraLocals(year, route) {
@@ -21,16 +22,32 @@ function extraLocals(year, route) {
   );
 }
 
-export function measure({ zone, year }, route, schedule) {
+export function caseSet({ zone, year }, route, schedule) {
   const rows = [];
   const base = survey(zone, year, schedule, rows);
   const bonus = samples(zone, extraLocals(year, route), schedule);
   const skipped = [...base.skipped.map((item) => item.sample), ...bonus.filter((r) => r.skipped)];
   const measured = rows.concat(bonus.filter((row) => !row.skipped));
-  const checks = audit(zone, measured);
+  return { measured, base, skipped };
+}
+
+export function measure(task, route, schedule) {
+  const { measured, base, skipped } = caseSet(task, route, schedule);
+  const checks = audit(task.zone, measured);
   return {
     stats: summarize(measured),
     skipped: skipped.map(explain),
+    targets: measured
+      .filter((r) => r.policyNeeded)
+      .map((r) => ({
+        local: r.sample.local,
+        weeks: r.sample.weeks,
+        kind: r.kind,
+        requested: r.requested,
+        earlierUtc: r.earlierUtc,
+        laterUtc: r.laterUtc,
+        rule: r.rule,
+      })),
     digest: fingerprint(measured),
     primary: base.stats.total,
     standardFailed: base.stats.failed,
@@ -60,24 +77,24 @@ export function compress(scan, focus, schedule) {
 
 export function retest(task, route, reference, proposal) {
   if (!proposal?.accepted) return null;
+  if (proposal.key !== repairKey || proposal.proposed !== fingerprint(correction)) {
+    throw new Error('Repair does not match the reviewed module');
+  }
   const after = measure(task, route, fixed);
   const verified =
     after.stats.total === reference.stats.total &&
     after.stats.failed === 0 &&
     after.differences.length === 0 &&
+    fingerprint(after.targets) === fingerprint(reference.targets) &&
     fingerprint(after.skipped) === fingerprint(reference.skipped);
   return {
     verified,
     key: proposal.key,
+    module: proposal.proposed,
     cases: after.stats.total,
     failures: after.stats.failed,
     digest: after.digest,
   };
 }
 
-// One data-only replay for a real team's own scheduling service. The service exports
-// the proposed UTC instant; it never receives our oracle or executes in this process.
-export function inspectExport(row) {
-  const actual = Temporal.Instant.from(row.scheduledUtc);
-  return compare(row.sample, (start) => actual.toZonedDateTimeISO(start.timeZoneId));
-}
+export { inspectExport } from './export-check.mjs';

@@ -1,3 +1,4 @@
+import { reconcile, receipt } from './reconcile.mjs';
 import { join } from 'node:path';
 import { mkdirSync, statSync, existsSync } from 'node:fs';
 import { performance } from 'node:perf_hooks';
@@ -67,6 +68,7 @@ function batchSettings(ctx, index) {
     model: options.model,
     tirion: options.tirion,
     gate: recipe.gate,
+    quality: recipe.gatePolicy,
     emit: (event, data) => emit(event, { index, ...data }),
   };
 }
@@ -79,6 +81,10 @@ async function runBatch(ctx, index, task) {
     if (ready.jobId !== settings.jobId || ready.zone !== task.zone || ready.year !== task.year) {
       throw new Error('Staged row does not match the queue');
     }
+    inspectJob(ready);
+    const final = inspectSnapshot(settings.folder);
+    if (final.id !== ready.finalRun) throw new Error('Wrong staged checkpoint');
+    settings.emit('restaged', { digest: fingerprint(ready), computedBy: ready.attempt });
     return ready;
   }
   const opened = iso();
@@ -110,6 +116,7 @@ async function retryBatch(ctx, index, task) {
 function startCounts(details, recipe, state) {
   return {
     started: recipe.started,
+    asOf: iso(),
     count: state.index,
     parent: state.parent,
     jobsMs: details.jobsMs,
@@ -141,7 +148,13 @@ export async function campaign(options, output, halt = () => false) {
   const attempt = randomUUID();
   const emit = eventSink(root, attempt, output);
   try {
-    const { recipe, state, details } = begin(root, options, work);
+    const { recipe, state, details, progress: saved } = begin(root, options, work);
+    const { done, recovered } = reconcile(root, saved, state);
+    if (done) {
+      if (options.target && saved.jobsMs < options.target)
+        throw new Error('Queue exhausted before requested duration');
+      return saved;
+    }
     const progress = startCounts(details, recipe, state);
     for (const row of state.rows) {
       progress.checked += row.checked;
@@ -153,23 +166,16 @@ export async function campaign(options, output, halt = () => false) {
       resumeAt: progress.count,
       gate: recipe.gate,
       engine: recipe.versions,
+      ...(recovered ? { recovered } : {}),
     });
     const reached = () => options.target > 0 && progress.jobsMs >= options.target;
     const file = join(root, 'progress.json');
+    if (state.index > (saved?.count ?? 0)) atomicJson(file, progress);
     while (progress.count < work.length && !reached() && !halt()) {
       const index = progress.count;
       const row = await retryBatch(ctx, index, work[index]);
       const digest = record(join(root, 'rows'), index, progress.parent, row);
-      emit('recorded', {
-        index,
-        digest,
-        zone: row.zone,
-        year: row.year,
-        tested: row.stats.total,
-        failed: row.stats.failed,
-        status: row.status,
-        jobsMs: row.jobsMs,
-      });
+      emit('recorded', receipt(index, digest, row));
       book(progress, row, digest);
       atomicJson(file, progress);
     }

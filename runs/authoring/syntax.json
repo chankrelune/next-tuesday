@@ -1,0 +1,186 @@
+{
+  "tool": "Acorn 8.19.2",
+  "ignoring": [
+    "start",
+    "end",
+    "raw"
+  ],
+  "entries": [
+    {
+      "draft": "04",
+      "path": "docs/initial-plan.json",
+      "status": "identical bytes"
+    },
+    {
+      "draft": "05",
+      "path": "src/clock.mjs",
+      "status": "revised syntax"
+    },
+    {
+      "draft": "09",
+      "path": "src/workflow.mjs",
+      "status": "revised syntax"
+    },
+    {
+      "draft": "11",
+      "path": "src/store.mjs",
+      "status": "revised syntax"
+    },
+    {
+      "draft": "13",
+      "path": "test/clock.test.mjs",
+      "status": "incomplete draft"
+    },
+    {
+      "draft": "14",
+      "path": "src/matrix.mjs",
+      "status": "revised syntax"
+    },
+    {
+      "draft": "16",
+      "path": "src/runtime.mjs",
+      "status": "revised syntax"
+    },
+    {
+      "draft": "17",
+      "path": "src/run.mjs",
+      "status": "revised syntax"
+    },
+    {
+      "draft": "18",
+      "path": "src/ledger.mjs",
+      "status": "revised syntax"
+    },
+    {
+      "draft": "19",
+      "path": "src/slots.mjs",
+      "status": "revised syntax"
+    },
+    {
+      "draft": "23",
+      "path": "src/survey.mjs",
+      "status": "revised syntax"
+    },
+    {
+      "draft": "24",
+      "path": "src/summary.mjs",
+      "status": "revised syntax"
+    },
+    {
+      "draft": "25",
+      "path": "src/mission.mjs",
+      "status": "revised syntax"
+    },
+    {
+      "draft": "26",
+      "path": "src/crew.mjs",
+      "status": "revised syntax"
+    },
+    {
+      "draft": "27",
+      "path": "src/graph.mjs",
+      "status": "revised syntax"
+    },
+    {
+      "draft": "28",
+      "path": "src/choice.mjs",
+      "status": "incomplete draft"
+    },
+    {
+      "draft": "29",
+      "path": "src/profile.mjs",
+      "status": "revised syntax"
+    },
+    {
+      "draft": "30",
+      "path": "src/native.mjs",
+      "status": "incomplete draft"
+    },
+    {
+      "draft": "31",
+      "path": "src/cache.mjs",
+      "status": "revised syntax"
+    },
+    {
+      "draft": "32",
+      "path": "src/audit.mjs",
+      "status": "revised syntax"
+    },
+    {
+      "draft": "33",
+      "path": "src/chain.mjs",
+      "status": "revised syntax"
+    },
+    {
+      "draft": "34",
+      "path": "src/overview.mjs",
+      "status": "incomplete draft"
+    },
+    {
+      "draft": "36",
+      "path": "src/gate.mjs",
+      "status": "revised syntax"
+    },
+    {
+      "draft": "37",
+      "path": "src/classify.mjs",
+      "status": "incomplete draft"
+    },
+    {
+      "draft": "38",
+      "path": "src/zones.mjs",
+      "status": "revised syntax"
+    },
+    {
+      "draft": "39",
+      "path": "src/minimize.mjs",
+      "status": "incomplete draft"
+    },
+    {
+      "draft": "43",
+      "path": "src/candidate.mjs",
+      "status": "same syntax tree"
+    },
+    {
+      "draft": "44",
+      "path": "src/request.mjs",
+      "status": "revised syntax"
+    },
+    {
+      "draft": "45",
+      "path": "src/samples.mjs",
+      "status": "revised syntax"
+    },
+    {
+      "draft": "46",
+      "path": "src/ambiguity.mjs",
+      "status": "revised syntax"
+    },
+    {
+      "draft": "47",
+      "path": "src/time.mjs",
+      "status": "revised syntax"
+    },
+    {
+      "draft": "49",
+      "path": "src/log.mjs",
+      "status": "identical bytes"
+    },
+    {
+      "draft": "50",
+      "path": "src/years.mjs",
+      "status": "revised syntax"
+    },
+    {
+      "draft": "51",
+      "path": "src/running.mjs",
+      "status": "revised syntax"
+    }
+  ],
+  "tally": {
+    "identical bytes": 2,
+    "revised syntax": 25,
+    "incomplete draft": 6,
+    "same syntax tree": 1
+  }
+}

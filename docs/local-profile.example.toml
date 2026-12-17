@@ -1,0 +1,28 @@
+# Example for a fresh offline provider profile. No credentials.
+[telemetry]
+enabled = false
+
+[feedback]
+uploads_enabled = false
+
+[provider_profiles.lmstudio]
+authentication.primary = { source = "none" }
+base_url = "http://127.0.0.1:18746/v1"
+
+[model_profiles.local]
+provider_profile = "lmstudio"
+base_model = "default_model"
+temperature = 0.1
+max_output_tokens = 3200
+stream_idle_timeout_ms = 600000
+
+[roles]
+build = "local"
+ask = "local"
+utility = "local"
+plan = "local"
+orchestrate = "local"
+freehand = "local"
+
+[routing]
+enabled = false

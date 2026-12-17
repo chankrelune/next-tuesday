@@ -1,0 +1,15 @@
+[
+  {
+    "sample": {"local":"2026-10-25T01:30","zone":"America/New_York","intent":"wall","weeks":1},
+    "scheduledUtc": "2026-11-01T05:30:00Z"
+  },
+  {
+    "sample": {"local":"2026-10-25T01:30","zone":"America/New_York","intent":"wall","weeks":1},
+    "policy": {"target":"later"},
+    "scheduledUtc": "2026-11-01T05:30:00Z"
+  },
+  {
+    "sample": {"local":"2026-10-25T01:30","zone":"America/New_York","intent":"elapsed","weeks":1},
+    "scheduledUtc": "2026-11-01T05:30:00Z"
+  }
+]

@@ -1,8 +1,7 @@
 // Offline contract double. Never used by the app, evidence, demo or long runs.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createServer } from 'node:http';
-import { once } from 'node:events';
+import { localServer } from './local-server.mjs';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -11,38 +10,6 @@ import { campaign, examine, workspace } from '../src/campaign.mjs';
 import { inspectJob } from '../src/quality.mjs';
 import { lock } from '../src/lock.mjs';
 import { readJson, atomicJson } from '../src/store.mjs';
-
-async function localServer(t) {
-  const calls = [];
-  const server = createServer(async (req, res) => {
-    const parts = [];
-    for await (const p of req) parts.push(p);
-    const message = JSON.parse(Buffer.concat(parts).toString());
-    const role = calls.length % 4;
-    const answers = ['SHIFT', 'FAIL', 'FIX', 'DEFECT'];
-    calls.push({ url: req.url, model: message.model, prompt: message.messages.at(-1).content });
-    res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(
-      JSON.stringify({
-        id: 'contract-' + calls.length,
-        object: 'chat.completion',
-        created: 0,
-        model: 'test',
-        choices: [
-          { index: 0, message: { role: 'assistant', content: answers[role] }, finish_reason: 'stop' },
-        ],
-        usage: { prompt_tokens: 10, completion_tokens: 1, total_tokens: 11 },
-      })
-    );
-  });
-  server.listen(0, '127.0.0.1');
-  await once(server, 'listening');
-  t.after(() => {
-    server.closeAllConnections();
-    server.close();
-  });
-  return { endpoint: 'http://127.0.0.1:' + server.address().port + '/v1', calls };
-}
 
 test('Full Omega graph consumes a local contract double and reopens without a model call', async (t) => {
   const before = process.cwd();
@@ -97,4 +64,47 @@ test('A second writer cannot steal a live run', (t) => {
   release();
   const next = lock(dir);
   next();
+});
+
+test('A failed check blocks a proposed repair even when the reviewer double insists on FIX', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'nt-metrics-contract-'));
+  const before = process.cwd();
+  t.after(() => {
+    process.chdir(before);
+    rmSync(dir, { recursive: true, force: true });
+  });
+  process.chdir(dir);
+  const { calls, endpoint } = await localServer(t);
+  const project = 'test-only';
+  const revision = 'b'.repeat(40);
+  const gateData = {
+    source: 'https://sonarcloud.io',
+    project,
+    branch: 'main',
+    id: 'synthetic',
+    revision,
+    lines: 17,
+    analysedAt: '2023-01-01T00:00:00Z',
+    capturedAt: '2023-01-01T00:00:03Z',
+    projectStatus: {
+      status: 'ERROR',
+      ignoredConditions: false,
+      conditions: [{ metricKey: 'example', status: 'ERROR' }],
+    },
+  };
+  const settings = {
+    ...options(['run', '--name', 'gate-test', '--endpoint', endpoint, '--limit', '1']),
+    project,
+    revision,
+    gateData,
+    tirion: join(dir, 'must-not-be-called'),
+  };
+  const output = await campaign(settings, () => {});
+  assert.equal(output.held, 1);
+  assert.match(calls[2].prompt, /REVIEW_METRICS/);
+  const { recipe, state } = examine(workspace('gate-test'));
+  assert.equal(recipe.gate, 'HOLD');
+  assert.equal(state.rows[0].action, 'REVIEW_METRICS');
+  assert.equal(state.rows[0].patch, null);
+  assert.equal(state.rows[0].decisions.reviewer.choice, 'FIX');
 });

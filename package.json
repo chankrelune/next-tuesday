@@ -1,6 +1,6 @@
 {
   "name": "next-tuesday",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "An overnight lab for local-time calendar regressions.",
@@ -8,16 +8,26 @@
     "node": ">=24.0.0"
   },
   "scripts": {
-    "test": "node --test test/*.test.mjs",
+    "test": "node --test --test-concurrency=1 test/*.test.mjs",
     "start": "node src/cli.mjs",
     "cut-power": "node tools/cut-power.mjs",
-    "coverage": "node --experimental-test-coverage --test-coverage-include=\"src/**/*.mjs\" --test-reporter=lcov --test-reporter-destination=coverage/lcov.info --test-reporter=spec --test-reporter-destination=stdout --test test/*.test.mjs",
-    "precoverage": "node -e \"require('node:fs').mkdirSync('coverage',{recursive:true})\""
+    "coverage": "node --experimental-test-coverage --test-coverage-include=\"src/**/*.mjs\" --test-coverage-include=\"report/**/*.mjs\" --test-coverage-include=\"tools/**/*.mjs\" --test-reporter=lcov --test-reporter-destination=coverage/lcov.info --test-reporter=spec --test-reporter-destination=stdout --test --test-concurrency=1 test/*.test.mjs",
+    "precoverage": "node -e \"require('node:fs').mkdirSync('coverage',{recursive:true})\"",
+    "report": "node report/render.mjs",
+    "verify": "node report/validate.mjs",
+    "freeze": "node report/snapshot.mjs",
+    "export-check": "node src/cli.mjs check",
+    "gate": "node report/sonar.mjs",
+    "rebuild": "node report/replay.mjs",
+    "boundaries": "node report/boundaries.mjs"
   },
   "dependencies": {
     "@future-agi/omega-core": "1.4.2",
     "@future-agi/omega-memory": "1.4.2",
     "@future-agi/omega-sdk": "1.4.2",
     "@js-temporal/polyfill": "0.5.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
   }
 }

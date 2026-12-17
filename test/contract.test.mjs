@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { options } from '../src/options.mjs';
 import { measure, retest, compress, inspectExport } from '../src/experiments.mjs';
-import { recognized, correction } from '../src/repair.mjs';
+import { fingerprint } from '../src/store.mjs';
+import { recognized, correction, repairKey } from '../src/repair.mjs';
 import { elapsedCredit } from '../src/time.mjs';
 import { orderedYears } from '../src/years.mjs';
 import { inspectJob } from '../src/quality.mjs';
@@ -42,7 +43,15 @@ test('Hold unsupported outcomes and verify every proposal against fresh native d
   assert.ok(results.skipped.every((x) => x.kind === 'fold'));
   assert.equal(compress(results, 'PASS').canary.drift, 0);
   assert.equal(retest(task, 'SHIFT', results, { accepted: false }), null);
-  const patch = retest(task, 'SHIFT', results, { accepted: true, key: 'test' });
+  assert.throws(
+    () => retest(task, 'SHIFT', results, { accepted: true, key: 'wrong' }),
+    /reviewed module/
+  );
+  const patch = retest(task, 'SHIFT', results, {
+    accepted: true,
+    key: repairKey,
+    proposed: fingerprint(correction),
+  });
   assert.equal(patch.verified, true);
   assert.equal(patch.cases, 518);
   assert.equal(patch.failures, 0);

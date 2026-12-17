@@ -1,0 +1,127 @@
+{
+  "name": "cut-e82f0b22-630",
+  "attempts": [
+    {
+      "point": "effect",
+      "pid": 23149,
+      "start": "2026-12-17T04:06:06.820Z",
+      "end": "2026-12-17T04:06:08.176Z",
+      "hit": {
+        "cut": "effect",
+        "index": 0,
+        "utc": "2026-12-17T04:06:08.167Z"
+      },
+      "code": null,
+      "signal": "SIGKILL"
+    },
+    {
+      "point": "render",
+      "pid": 23152,
+      "start": "2026-12-17T04:06:08.178Z",
+      "end": "2026-12-17T04:06:29.995Z",
+      "hit": {
+        "cut": "render",
+        "index": 1,
+        "utc": "2026-12-17T04:06:29.975Z"
+      },
+      "code": null,
+      "signal": "SIGKILL"
+    },
+    {
+      "point": "checkpoint",
+      "pid": 23297,
+      "start": "2026-12-17T04:06:29.999Z",
+      "end": "2026-12-17T04:06:32.370Z",
+      "hit": {
+        "cut": "checkpoint",
+        "index": 2,
+        "utc": "2026-12-17T04:06:32.352Z"
+      },
+      "code": null,
+      "signal": "SIGKILL"
+    },
+    {
+      "point": "normal",
+      "pid": 23300,
+      "start": "2026-12-17T04:06:32.371Z",
+      "end": "2026-12-17T04:06:34.254Z",
+      "code": 0,
+      "signal": null
+    }
+  ],
+  "starts": [
+    0,
+    0,
+    2,
+    2
+  ],
+  "commits": [
+    0,
+    1,
+    2
+  ],
+  "firstNode": "run_e8f91412-8116-4447-b0bd-90bb31d7cd3a",
+  "effectBefore": {
+    "bytes": 2125,
+    "digest": "7ce71201b93389ea212afeb454bcb0aa66dde7e18079457ab606066eb613b3fd",
+    "mtime": 1797480368164.1992
+  },
+  "effectAfter": {
+    "bytes": 2125,
+    "digest": "7ce71201b93389ea212afeb454bcb0aa66dde7e18079457ab606066eb613b3fd",
+    "mtime": 1797480368164.1992
+  },
+  "committedBefore": [
+    {
+      "bytes": 4230,
+      "digest": "d25688803eeb4609c49d157765a75d60f296eba0afda36bf39bfb14a1bbe085c",
+      "mtime": 1797480388858.0615
+    },
+    {
+      "bytes": 4327,
+      "digest": "cbaf59ba87184b68094aa8f744e0c5260938ed4a9d73e9a836a7d9b1d72cf424",
+      "mtime": 1797480389971.8145
+    }
+  ],
+  "committedAfter": [
+    {
+      "bytes": 4230,
+      "digest": "d25688803eeb4609c49d157765a75d60f296eba0afda36bf39bfb14a1bbe085c",
+      "mtime": 1797480388858.0615
+    },
+    {
+      "bytes": 4327,
+      "digest": "cbaf59ba87184b68094aa8f744e0c5260938ed4a9d73e9a836a7d9b1d72cf424",
+      "mtime": 1797480389971.8145
+    }
+  ],
+  "resumedNodes": [
+    {
+      "id": "scout",
+      "before": "run_1fbcd793-c0cd-44c8-a166-88bafc7be1e3",
+      "after": "run_1fbcd793-c0cd-44c8-a166-88bafc7be1e3"
+    },
+    {
+      "id": "scan",
+      "before": "tool_call_6c57c8ee-c79f-457e-8d8c-2f2f87268dfc",
+      "after": "tool_call_6c57c8ee-c79f-457e-8d8c-2f2f87268dfc"
+    },
+    {
+      "id": "triage",
+      "before": "run_0ecf1d93-3590-4cc8-ab2f-7b2cef90c8b2",
+      "after": "run_0ecf1d93-3590-4cc8-ab2f-7b2cef90c8b2"
+    }
+  ],
+  "details": {
+    "zones": 3,
+    "years": 1,
+    "batches": 3,
+    "total": 1556,
+    "passed": 1394,
+    "failed": 162,
+    "badTimers": 0,
+    "held": 0,
+    "jobsMs": 21575
+  },
+  "head": "821222164be08f7a6ba99bef8240c767b5069a94df6d3a9d4f81e8eee9b1badf"
+}

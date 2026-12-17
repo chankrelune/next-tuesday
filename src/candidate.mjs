@@ -1,7 +1,5 @@
 export function underTest(start, weeks, intent) {
-  if (intent === 'wall') {
-    return start.add({ days: 7 * weeks });
-  } else {
-    return start.add({ hours: 168 * weeks });
-  }
+  if (intent !== 'wall' && intent !== 'elapsed') throw new TypeError('Unsupported intent');
+  if (intent === 'wall') return start.add({ days: 7 * weeks });
+  return start.add({ hours: 168 * weeks });
 }

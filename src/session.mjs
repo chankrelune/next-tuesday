@@ -47,6 +47,15 @@ function handlers(settings, task, store) {
         triage,
         ...compress(scan, triage.choice),
       }));
+      if (settings.quality.blocked) {
+        return (
+          'Independent check on main requires HOLD. Gate action ' +
+          settings.quality.action +
+          '. Failing metrics ' +
+          settings.quality.failed.length +
+          '. Choose HOLD.'
+        );
+      }
       return reviewLine(mini.checks.disagreements, scan.stats.failed, scan.stats.groups);
     },
     async repair(text) {
@@ -56,7 +65,8 @@ function handlers(settings, task, store) {
       await store.save('resolution', { digest: scan.digest, reviewer, gate: settings.gate }, async () => {
         const sound = mini.checks.disagreements === 0 && !mini.checks.unpaired && !scan.stats.badTimers;
         const first = mini.findings[0];
-        const go = first && sound && reviewer.accepted && reviewer.choice === 'FIX';
+        const go =
+          !settings.quality.blocked && first && sound && reviewer.accepted && reviewer.choice === 'FIX';
         const proposal = go && (await propose(settings.repairs, first, settings.tirion, settings.emit));
         const patch = proposal ? retest(task, scan.scout.choice, scan, proposal) : null;
         const status = classify(
@@ -65,7 +75,7 @@ function handlers(settings, task, store) {
           scan.skipped.filter((row) => row.sample.local.endsWith('T09:00')).length,
           patch
         );
-        const gateBlocks = settings.gate === 'HOLD' || settings.gate === 'STALE';
+        const gateBlocks = settings.quality.blocked;
         return { reviewer, patch, status: gateBlocks ? 'HOLD' : status, gateBlocks };
       });
       return editorialLine(scan);
@@ -116,7 +126,8 @@ export async function session(settings, task) {
     findings: mini.findings,
     adjacent: scan.adjacent,
     canary: mini.canary,
-    policyNeeded: scan.skipped.length > 0,
+    policyNeeded: scan.skipped.length > 0 || scan.targets.length > 0,
+    targets: scan.targets,
     decisions: { scout: scan.scout, triage: mini.triage, reviewer: resolution.reviewer, editor },
     independentReview: {
       triageMismatch:
@@ -125,6 +136,7 @@ export async function session(settings, task) {
     },
     status: resolution.status,
     gate: settings.gate,
+    action: settings.quality.action,
     patch: resolution.patch,
   };
 }

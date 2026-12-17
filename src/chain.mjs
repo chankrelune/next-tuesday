@@ -1,3 +1,4 @@
+import { existsSync, readdirSync } from 'node:fs';
 import { evidenceFile } from './ledger.mjs';
 import { readJson, fingerprint } from './store.mjs';
 
@@ -22,5 +23,9 @@ export function inspectChain(folder) {
     index++;
   }
 
+  if (existsSync(folder)) {
+    const files = readdirSync(folder).filter((name) => /^\d{6}\.json$/.test(name));
+    if (files.length !== index) throw new Error('Non-contiguous ledger');
+  }
   return { index, parent, rows };
 }

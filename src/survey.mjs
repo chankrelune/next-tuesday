@@ -1,3 +1,4 @@
+import { LocalTimeConflict } from './local-time.mjs';
 import { casesForZone } from './slots.mjs';
 import { compare } from './matrix.mjs';
 import { summarize } from './summary.mjs';
@@ -10,7 +11,7 @@ export function survey(zone, year, schedule, results = []) {
     try {
       results.push(compare(sample, schedule));
     } catch (e) {
-      if (e instanceof RangeError) {
+      if (e instanceof LocalTimeConflict && e.phase === 'start') {
         skipped.push({ sample, message: e.message });
       } else {
         throw e;
@@ -23,7 +24,10 @@ export function survey(zone, year, schedule, results = []) {
     year,
     skipped,
     stats: summarize(results),
-    controls: results.filter((row) => !row.drift && row.sample.intent === 'wall').slice(0, 2),
+    targets: results.filter((r) => r.policyNeeded),
+    controls: results
+      .filter((row) => !row.drift && !row.policyNeeded && row.sample.intent === 'wall')
+      .slice(0, 2),
     digest: fingerprint(results),
   };
 }

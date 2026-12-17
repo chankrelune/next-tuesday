@@ -1,3 +1,4 @@
+import { LocalTimeConflict } from './local-time.mjs';
 import { compare } from './matrix.mjs';
 
 export function samples(zone, locals, schedule) {
@@ -8,7 +9,7 @@ export function samples(zone, locals, schedule) {
         const result = compare({ zone, local, weeks: 1, intent }, schedule);
         results.push(result);
       } catch (error) {
-        if (error instanceof RangeError) {
+        if (error instanceof LocalTimeConflict && error.phase === 'start') {
           results.push({ zone, local, intent, skipped: true, weeks: 1 });
         } else {
           throw error;

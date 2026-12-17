@@ -1,27 +1,26 @@
-import { Temporal } from '@js-temporal/polyfill';
+import { displayLocal, localDate, resolveLocal } from './local-time.mjs';
 
 export function startOf(sample) {
-  return Temporal.PlainDateTime.from(sample.local).toZonedDateTime(sample.zone, {
-    disambiguation: 'reject',
-  });
+  return resolveLocal(localDate(sample.local), sample.zone, 'start');
 }
 
-export function advance(start, weeks, mode) {
+export function recurrence(weeks, mode) {
   if (!Number.isSafeInteger(weeks) || weeks < 1 || weeks > 104) {
     throw new RangeError('Weeks must be an integer from 1 to 104');
   }
-  if (mode === 'wall') {
-    return start.add({ days: 7 * weeks });
-  }
-  if (mode === 'elapsed') {
-    return start.add({ hours: 168 * weeks });
-  }
-  throw new TypeError('Expected wall or elapsed recurrence');
+  if (mode !== 'wall' && mode !== 'elapsed') throw new TypeError('Expected wall or elapsed recurrence');
+}
+
+export function advance(start, weeks, mode) {
+  recurrence(weeks, mode);
+  if (mode === 'elapsed') return start.add({ hours: 168 * weeks });
+  const local = start.toPlainDateTime().add({ weeks });
+  return resolveLocal(local, start.timeZoneId, 'target');
 }
 
 export function display(zdt) {
   return {
-    local: zdt.toPlainDateTime().toString({ smallestUnit: 'minute' }),
+    local: displayLocal(zdt.toPlainDateTime()),
     utc: zdt.toInstant().toString(),
     offset: zdt.offset,
   };

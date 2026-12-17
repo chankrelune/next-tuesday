@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { request } from './request.mjs';
+import { matchProposal } from './proposal.mjs';
 import { once } from './cache.mjs';
 import { fingerprint } from './store.mjs';
 
@@ -9,11 +10,15 @@ const template = source('../docs/repair.txt');
 const candidate = source('./candidate.mjs');
 const baseline = source('../fixtures/scheduler.mjs');
 const allowedFixture = 'f4c8b258d389a3e282be1817a64482fc7038dd2e27d76dd6335744cba2cfa1f3';
-const fixedLine = "  if (intent === 'wall') return start.add({ days: 7 * weeks });";
-export const correction = baseline
-  .replace('  return start.add', fixedLine + '\n  return start.add')
-  .replace(/^\/\/ Deliberately seeded bug:.*\n/, '');
-export const repairKey = fingerprint({ template, candidate, baseline });
+export const correction = candidate;
+const contract = [
+  'Fix a seeded calendar bug in this Node.js ESM module. Preserve the intent guard and timer branch.',
+  'For a wall appointment, insert one early return just before the final return.',
+  'Use an if statement without braces, start.add, and an integer number of calendar days.',
+  'Return the entire corrected exported function. Do not repeat the comment or add imports.',
+  baseline,
+].join('\n');
+export const repairKey = fingerprint({ template, contract, candidate, baseline });
 const args = [
   '--instructions-file',
   'docs/agent.md',
@@ -39,25 +44,11 @@ const args = [
   '-',
 ];
 
-// A model's response is data. Only a match to the reviewed function selects that
-// implementation. Neither the transcript nor any unreviewed text runs as code.
-function normalize(text) {
-  return text.trim().replace(/\r/g, '').replaceAll('"', "'").replace(/\s+/g, '');
-}
 export function recognized(text) {
-  let body = text.trim();
-  if (body.startsWith('```')) {
-    const lines = body.split('\n');
-    if (!['```', '```js', '```javascript'].includes(lines[0].trim()) || lines.at(-1).trim() !== '```')
-      return false;
-    body = lines.slice(1, -1).join('\n');
-  }
-  const safeImport = "import { Temporal } from '@js-temporal/polyfill';";
-  if (body.startsWith(safeImport)) body = body.slice(safeImport.length);
-  return normalize(body) === normalize(candidate);
+  return matchProposal(text, candidate) !== null;
 }
 
-export async function propose(folder, evidence, executable, onEvent) {
+export async function propose(folder, evidence, executable, onEvent, ask = request) {
   if (fingerprint(baseline) !== allowedFixture)
     return { accepted: false, reason: 'Custom scheduler: request manual review', key: repairKey };
   if (!executable) return { accepted: false, reason: 'No offline Tirion configured', key: repairKey };
@@ -66,12 +57,13 @@ export async function propose(folder, evidence, executable, onEvent) {
     const history = [];
     const witness = evidence.witness;
     const incident = `From ${witness.origin.local} in ${witness.sample.zone}, expected ${witness.expected.local}, received ${witness.actual.local}. Timers must keep their duration.`;
-    const prompts = [template.replace('Node.js ESM.', incident + '\nNode.js ESM.'), template];
+    const prompts = [incident + '\n' + contract, template];
     for (const prompt of prompts) {
       const started = new Date().toISOString();
       onEvent?.('tirion-start', { repairKey, requestAttempt: history.length + 1 });
-      const { text, input, output } = request(executable, args, prompt);
-      const accepted = recognized(text);
+      const { text, input, output } = ask(executable, args, prompt);
+      const selection = matchProposal(text, candidate);
+      const accepted = selection !== null;
       const attempt = {
         started,
         ended: new Date().toISOString(),
@@ -79,8 +71,9 @@ export async function propose(folder, evidence, executable, onEvent) {
         input,
         output,
         accepted,
+        selection,
         answerHash: fingerprint(text),
-        ...(accepted ? { code: candidate } : {}),
+        ...(accepted ? { code: candidate, answer: text } : {}),
       };
       history.push(attempt);
       onEvent?.('tirion-answer', { accepted, input, output });

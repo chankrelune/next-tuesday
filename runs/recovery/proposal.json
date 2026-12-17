@@ -1,0 +1,31 @@
+{
+  "key": "2fc87f28739704a01dd16f37ad70d916e76f8de7da35d4641f96f4c278cb8484",
+  "value": {
+    "key": "e98e37b1a0b2b72268312d31cb707994c4e4cd19c93b394c8fed8a411cfb7286",
+    "accepted": true,
+    "history": [
+      {
+        "started": "2026-12-17T04:06:09.428Z",
+        "ended": "2026-12-17T04:06:20.602Z",
+        "prompt": "Can you implement this file for our Next Tuesday app?\n\nFrom 2026-10-27T09:00 in America/New_York, expected 2026-11-03T09:00, received 2026-11-03T08:00. Timers must keep their duration.\nNode.js ESM. My function takes a broken weekly scheduler and fixes it. export function underTest(start, weeks, intent) { if (intent === 'wall') use a return statement with start.add({days:7*weeks}). For every other intent, return start.add({hours:168*weeks}). } Start your answer with export function underTest. Do not import anything.\n\nReply now in a single fenced javascript block with working code. Answer only this user request.\n\n",
+        "input": 3775,
+        "output": 4,
+        "accepted": false,
+        "answerHash": "b50b96d4edecb00df65a73459bb4389a6c020318f0bb8ed3b15cc359146bc348"
+      },
+      {
+        "started": "2026-12-17T04:06:20.610Z",
+        "ended": "2026-12-17T04:06:27.636Z",
+        "prompt": "Can you implement this file for our Next Tuesday app?\n\nNode.js ESM. My function takes a broken weekly scheduler and fixes it. export function underTest(start, weeks, intent) { if (intent === 'wall') use a return statement with start.add({days:7*weeks}). For every other intent, return start.add({hours:168*weeks}). } Start your answer with export function underTest. Do not import anything.\n\nReply now in a single fenced javascript block with working code. Answer only this user request.\n\n",
+        "input": 3706,
+        "output": 56,
+        "accepted": true,
+        "answerHash": "060a484211e354a34984578da7d81a05e069f4ef5e93486bdff8d00d7b71b32f",
+        "code": "export function underTest(start, weeks, intent) {\n  if (intent === 'wall') {\n    return start.add({ days: 7 * weeks });\n  } else {\n    return start.add({ hours: 168 * weeks });\n  }\n}\n"
+      }
+    ],
+    "source": "f4c8b258d389a3e282be1817a64482fc7038dd2e27d76dd6335744cba2cfa1f3",
+    "proposed": "896714b6fe981a5202b69d4dcac63fc257750331f68309837d063d550a02c705"
+  },
+  "digest": "a41950e6f7576a23cca6d6828860c945373beef50b7061b25367c2fe776e6bdf"
+}

@@ -1,6 +1,6 @@
-Can you implement this file for our Next Tuesday app?
-
-Node.js ESM. My function takes a broken weekly scheduler and fixes it. export function underTest(start, weeks, intent) { if (intent === 'wall') use a return statement with start.add({days:7*weeks}). For every other intent, return start.add({hours:168*weeks}). } Start your answer with export function underTest. Do not import anything.
-
-Reply now in a single fenced javascript block with working code. Answer only this user request.
-
+Return one JavaScript expression, no assignment or explanation.
+"start" is a Temporal.ZonedDateTime. "weeks" is a positive integer count of weeks.
+An appointment repeats at the same local clock time. Keep the named time zone.
+Do not add a fixed number of hours. Express the duration in calendar days.
+Use start.add with one duration object containing a single days field.
+You may use only start, weeks, integer literals, multiplication and this method.
