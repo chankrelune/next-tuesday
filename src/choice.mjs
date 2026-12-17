@@ -1,5 +1,8 @@
 export function choose(text, allowed, fallback) {
-  const word = text.trim().toUpperCase().match(/^[A-Z]+/)?.[0];
+  const word = text
+    .trim()
+    .toUpperCase()
+    .match(/^[A-Z]+/)?.[0];
   if (allowed.includes(word)) {
     return { choice: word, accepted: true };
   }

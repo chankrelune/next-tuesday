@@ -25,6 +25,6 @@ export function summarize(results) {
     passed,
     failed: results.length - passed,
     badTimers,
-    groups: [...buckets.values()].sort((a, b) => a.minutes - b.minutes)
+    groups: [...buckets.values()].sort((a, b) => a.minutes - b.minutes),
   };
 }

@@ -1,0 +1,15 @@
+[
+  {
+    "sample": { "local": "2026-03-03T09:00", "zone": "America/New_York", "intent": "wall", "weeks": 1 },
+    "scheduledUtc": "2026-03-10T14:00:00Z"
+  },
+  {
+    "sample": {
+      "local": "2026-03-03T09:00",
+      "zone": "America/New_York",
+      "intent": "elapsed",
+      "weeks": 1
+    },
+    "scheduledUtc": "2026-03-10T14:00:00Z"
+  }
+]

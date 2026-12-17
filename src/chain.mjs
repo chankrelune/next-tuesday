@@ -9,7 +9,11 @@ export function inspectChain(folder) {
   while (true) {
     const entry = readJson(evidenceFile(folder, index));
     if (entry === null) break;
-    if (entry.index !== index || entry.parent !== parent || entry.digest !== fingerprint({ index, parent, result: entry.result })) {
+    if (
+      entry.index !== index ||
+      entry.parent !== parent ||
+      entry.digest !== fingerprint({ index, parent, result: entry.result })
+    ) {
       throw new Error('Broken chain at ' + index);
     }
 

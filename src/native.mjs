@@ -16,7 +16,7 @@ export function crossCheck(rows) {
   const tested = rows.length;
   const disagreements = [];
 
-  rows.forEach(row => {
+  rows.forEach((row) => {
     const nativeExpectedValue = nativeExpected(row.sample);
     const expectedValue = row.expected.utc;
 

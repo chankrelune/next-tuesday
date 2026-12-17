@@ -4,5 +4,5 @@ export function gateStatus(snapshot, revision) {
   const gate = snapshot.projectStatus;
   const rules = gate?.conditions;
   if (gate?.status !== 'OK' || !Array.isArray(rules) || !rules.length) return 'HOLD';
-  return rules.every(condition => condition?.status === 'OK') ? 'PASS' : 'HOLD';
+  return rules.every((condition) => condition?.status === 'OK') ? 'PASS' : 'HOLD';
 }

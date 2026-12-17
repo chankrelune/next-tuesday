@@ -17,7 +17,13 @@ test('A zone-year scan retains signed modes and clean timer controls', () => {
   assert.equal(stats.badTimers, 0);
   assert.ok(stats.failed > 0);
   assert.equal(stats.passed + stats.failed, stats.total);
-  assert.deepEqual(stats.groups.map(g => g.minutes), [-60,60]);
-  assert.deepEqual(stats.groups.map(g => g.example.sample.weeks), [1,1]);
+  assert.deepEqual(
+    stats.groups.map((g) => g.minutes),
+    [-60, 60]
+  );
+  assert.deepEqual(
+    stats.groups.map((g) => g.example.sample.weeks),
+    [1, 1]
+  );
   assert.equal(survey('America/New_York', 2026, advance).stats.failed, 0);
 });

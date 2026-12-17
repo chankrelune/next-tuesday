@@ -9,7 +9,10 @@
   },
   "scripts": {
     "test": "node --test test/*.test.mjs",
-    "start": "node src/cli.mjs"
+    "start": "node src/cli.mjs",
+    "cut-power": "node tools/cut-power.mjs",
+    "coverage": "node --experimental-test-coverage --test-coverage-include=\"src/**/*.mjs\" --test-reporter=lcov --test-reporter-destination=coverage/lcov.info --test-reporter=spec --test-reporter-destination=stdout --test test/*.test.mjs",
+    "precoverage": "node -e \"require('node:fs').mkdirSync('coverage',{recursive:true})\""
   },
   "dependencies": {
     "@future-agi/omega-core": "1.4.2",

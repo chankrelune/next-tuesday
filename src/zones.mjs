@@ -9,10 +9,10 @@ export function orderedZones() {
     'Europe/London',
     'Asia/Kathmandu',
     'America/Santiago',
-    'Pacific/Chatham'
+    'Pacific/Chatham',
   ];
 
-  const filteredZones = requiredZones.filter(zone => supportedZones.includes(zone));
+  const filteredZones = requiredZones.filter((zone) => supportedZones.includes(zone));
 
   return [...new Set([...filteredZones, ...supportedZones])];
 }

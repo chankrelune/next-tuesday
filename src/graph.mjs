@@ -1,12 +1,11 @@
-import {workflow} from './workflow.mjs';
+import { workflow } from './workflow.mjs';
 
 export function makeGraph(steps, tools) {
   const flow = workflow(steps);
-  flow.nodes.forEach(node => {
+  flow.nodes.forEach((node) => {
     if (tools.includes(node.id)) {
       node.kind = 'tool';
-      delete node.config.agentId;
-      node.config.tool = node.id;
+      node.config = { tool: node.id, inputFrom: node.config.inputFrom };
     }
   });
   return flow;

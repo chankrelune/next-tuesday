@@ -15,7 +15,10 @@ export function record(folder, index, parent, result) {
 
   const previous = readJson(file);
   if (previous !== null) {
-    if (previous.digest !== digest || fingerprint({ index: previous.index, parent: previous.parent, result: previous.result }) !== digest) {
+    if (
+      previous.digest !== digest ||
+      fingerprint({ index: previous.index, parent: previous.parent, result: previous.result }) !== digest
+    ) {
       throw new Error('Evidence conflict');
     }
   } else {

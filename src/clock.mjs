@@ -1,7 +1,9 @@
 import { Temporal } from '@js-temporal/polyfill';
 
 export function startOf(sample) {
-  return Temporal.PlainDateTime.from(sample.local).toZonedDateTime(sample.zone, { disambiguation: 'reject' });
+  return Temporal.PlainDateTime.from(sample.local).toZonedDateTime(sample.zone, {
+    disambiguation: 'reject',
+  });
 }
 
 export function advance(start, weeks, mode) {
@@ -21,6 +23,6 @@ export function display(zdt) {
   return {
     local: zdt.toPlainDateTime().toString({ smallestUnit: 'minute' }),
     utc: zdt.toInstant().toString(),
-    offset: zdt.offset
+    offset: zdt.offset,
   };
 }
