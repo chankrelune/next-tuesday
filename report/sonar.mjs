@@ -94,8 +94,9 @@ export async function capture({ project, revision, region = 'eu' }, read = publi
 
 export const assessed = gateStatus;
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+export async function runCli(argv, runCapture = capture) {
   const { values } = parseArgs({
+    args: argv,
     options: {
       project: { type: 'string' },
       revision: { type: 'string' },
@@ -106,10 +107,15 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (!values.out || !values.project || !values.revision)
     throw new Error('Use --project KEY --revision COMMIT --out NEW.json [--region eu|us]');
   const outFile = confinePath(values.out);
-  const snapshot = await capture(values);
+  const snapshot = await runCapture(values);
   writeFileSync(outFile, JSON.stringify(snapshot, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
   const result = assessed(snapshot, values.revision, values.project);
   const analysisId = String(snapshot.id).replaceAll(/[^A-Za-z0-9_.:-]/g, '');
   process.stdout.write(JSON.stringify({ analysis: analysisId, result }) + '\n');
   if (result !== 'PASS') process.exitCode = 2;
+  return result;
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  await runCli(process.argv.slice(2));
 }
