@@ -13,6 +13,7 @@ import { readPack } from '../report/validate.mjs';
 import { render } from '../report/render.mjs';
 import { snapshot } from '../report/snapshot.mjs';
 import { include, accumulator, finalize } from '../report/metrics.mjs';
+import { beginBatch, emptyPart, observeWork } from '../report/protocol.mjs';
 
 const proof = fileURLToPath(new URL('../runs/recovery/', import.meta.url));
 const list = (path) => gunzipSync(readFileSync(path)).toString('utf8').trim().split('\n').map(JSON.parse);
@@ -233,4 +234,40 @@ test('Offline report embeds inert compressed data, never instructions from evide
   const data = html.match(/id="data">([a-zA-Z0-9+/=]+)<\/script>/)[1];
   assert.equal(JSON.parse(gunzipSync(Buffer.from(data, 'base64'))).manifest.modelLabel, input);
   assert.throws(() => render(pack, 'xx'));
+});
+
+test('Protocol validates Omega failed checkpoint followed by retry and resumed supersteps', () => {
+  const part = emptyPart();
+  const attempt = 'attempt-1';
+  const id1 = 'workflow_run_00000000-0000-4000-8000-000000000001';
+  const id2 = 'workflow_run_00000000-0000-4000-8000-000000000002';
+  const digest = 'a'.repeat(64);
+  const task = { zone: 'America/New_York', year: 2026 };
+
+  beginBatch({ attempt, resumed: false, task }, part);
+  observeWork(
+    { event: 'checkpoint', attempt, phase: 'after_superstep', step: 0, last: 'scout', next: ['scan'], id: id1 },
+    part
+  );
+  observeWork(
+    { event: 'checkpoint', attempt, phase: 'failed', step: 1, last: 'scout', next: [], id: id1 },
+    part
+  );
+  assert.throws(
+    () =>
+      observeWork(
+        { event: 'effect', attempt, stage: 'observations', digest },
+        part
+      ),
+    /Expected retry/
+  );
+  observeWork({ event: 'retry', attempt, retry: 1 }, part);
+  beginBatch({ attempt, resumed: true, task }, part);
+  observeWork({ event: 'effect', attempt, stage: 'observations', digest }, part);
+  observeWork(
+    { event: 'checkpoint', attempt, phase: 'after_superstep', step: 2, last: 'scan', next: ['triage'], id: id2 },
+    part
+  );
+  assert.equal(part.failures, 1);
+  assert.deepEqual(part.steps, ['scout', 'scan']);
 });

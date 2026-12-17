@@ -1,0 +1,34 @@
+{
+  "key": "1eca52c93b348fceb5a2a412cb071e8bd38668a999964c38041dbb9f4236968d",
+  "value": {
+    "key": "48f5832a74350bf1f47a1ca33226b10824f30e8dcb28588b4705770f367b17d3",
+    "accepted": true,
+    "history": [
+      {
+        "started": "2026-12-17T13:27:29.450Z",
+        "ended": "2026-12-17T13:27:48.996Z",
+        "prompt": "From 2026-10-27T09:00 in America/New_York, expected 2026-11-03T09:00, received 2026-11-03T08:00. Timers must keep their duration.\nFix a seeded calendar bug in this Node.js ESM module. Preserve the intent guard and timer branch.\nFor a wall appointment, insert one early return just before the final return.\nUse an if statement without braces, start.add, and an integer number of calendar days.\nReturn the entire corrected exported function. Do not repeat the comment or add imports.\n// Deliberately seeded bug: treating a floating weekly meeting like an interval timer.\nexport function underTest(start, weeks, intent) {\n  if (intent !== 'wall' && intent !== 'elapsed') throw new TypeError('Unsupported intent');\n  return start.add({ hours: 168 * weeks });\n}\n",
+        "input": 3905,
+        "output": 4,
+        "accepted": false,
+        "selection": null,
+        "answerHash": "b50b96d4edecb00df65a73459bb4389a6c020318f0bb8ed3b15cc359146bc348"
+      },
+      {
+        "started": "2026-12-17T13:27:49.045Z",
+        "ended": "2026-12-17T13:27:59.772Z",
+        "prompt": "Can you write one JavaScript expression for our Next Tuesday calendar app?\nGiven a Temporal.ZonedDateTime named start and a positive integer named weeks, compute the same local clock time weeks later by adding calendar days instead of fixed hours.\nReply now in a single fenced javascript block containing only the expression start.add({ days: 7 * weeks }) or an equivalent multiplication using start.add and days.\n",
+        "input": 3779,
+        "output": 15,
+        "accepted": true,
+        "selection": "wall-expression",
+        "answerHash": "092a75bbbf4054152261ddc2e5ee6ddea877f7cfcc7f78c6eb9b6a341399bbce",
+        "code": "export function underTest(start, weeks, intent) {\n  if (intent !== 'wall' && intent !== 'elapsed') throw new TypeError('Unsupported intent');\n  if (intent === 'wall') return start.add({ days: 7 * weeks });\n  return start.add({ hours: 168 * weeks });\n}\n",
+        "answer": "```javascript\nstart.add({ days: 7 * weeks })\n```"
+      }
+    ],
+    "source": "f4c8b258d389a3e282be1817a64482fc7038dd2e27d76dd6335744cba2cfa1f3",
+    "proposed": "896714b6fe981a5202b69d4dcac63fc257750331f68309837d063d550a02c705"
+  },
+  "digest": "c6508bf99dd1143feff806acc4316e8ad05bd2dece9271e6e21b010603fedf6e"
+}

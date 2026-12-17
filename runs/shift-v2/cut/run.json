@@ -1,0 +1,43 @@
+{
+  "manifest": {
+    "schema": 2,
+    "name": "cut-41942e0f-47c",
+    "model": "default_model",
+    "modelLabel": "Qwen2.5-Coder-1.5B-Instruct-4bit",
+    "target": 0,
+    "maximum": 3,
+    "recipe": "bd641d63fa0ee22e2e97b5ecae7ba120f6313a086125eb60d185723724c0b494",
+    "revision": "340facd691bb5df793c74145b0bc43db28d8cd5c",
+    "gate": "MISSING",
+    "project": null,
+    "capture": null,
+    "gatePolicy": {
+      "blocked": false,
+      "failed": [],
+      "action": "LOCAL_ONLY"
+    },
+    "evidence": null,
+    "size": 3,
+    "queue": "4d26e002f2e2438179286c4756977e34dc210ce83809f6b6dbec8f8731961801",
+    "versions": {
+      "node": "24.13.1",
+      "tz": "2025c",
+      "icu": "78.2",
+      "omega": "1.4.2"
+    },
+    "started": "2026-12-17T07:16:01.347Z"
+  },
+  "progress": {
+    "started": "2026-12-17T07:16:01.347Z",
+    "asOf": "2026-12-17T07:16:40.631Z",
+    "count": 3,
+    "parent": "7c1cc8b8d8d9722461e62e92d26879f4840a332f24ee61ffc03f6fcc73a2270a",
+    "jobsMs": 31360,
+    "total": 1556,
+    "failed": 162,
+    "held": 0,
+    "checked": 1556,
+    "skipped": 4,
+    "reason": "queue-complete"
+  }
+}

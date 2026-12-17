@@ -1,0 +1,43 @@
+{
+  "manifest": {
+    "schema": 2,
+    "name": "shift-v2",
+    "model": "default_model",
+    "modelLabel": "Qwen2.5-Coder-1.5B-Instruct-4bit",
+    "target": 21840000,
+    "maximum": 30000,
+    "recipe": "bd641d63fa0ee22e2e97b5ecae7ba120f6313a086125eb60d185723724c0b494",
+    "revision": "340facd691bb5df793c74145b0bc43db28d8cd5c",
+    "gate": "MISSING",
+    "project": null,
+    "capture": null,
+    "gatePolicy": {
+      "blocked": false,
+      "failed": [],
+      "action": "LOCAL_ONLY"
+    },
+    "evidence": null,
+    "size": 28842,
+    "queue": "ceb34b38894867b3b85fa0f1687020737c1a628c6fd944d9fa2abee8b1b36a6c",
+    "versions": {
+      "node": "24.13.1",
+      "tz": "2025c",
+      "icu": "78.2",
+      "omega": "1.4.2"
+    },
+    "started": "2026-12-17T07:17:21.331Z"
+  },
+  "progress": {
+    "started": "2026-12-17T07:17:21.331Z",
+    "asOf": "2026-12-17T13:24:24.134Z",
+    "count": 8157,
+    "parent": "3928d7f6bb57683a741e08b2ecd27946f53055a2eaa7e97c876e758f0cdb5d58",
+    "jobsMs": 21841744,
+    "total": 4255462,
+    "failed": 208089,
+    "held": 0,
+    "checked": 4255462,
+    "skipped": 2898,
+    "reason": "target-met"
+  }
+}

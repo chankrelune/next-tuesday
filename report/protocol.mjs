@@ -10,7 +10,7 @@ const digest = /^[a-f0-9]{64}$/;
 const workflowId = /^workflow_run_[a-f0-9-]{36}$/;
 
 export function emptyPart() {
-  return { steps: [], effects: new Map(), questions: 0 };
+  return { steps: [], effects: new Map(), questions: 0, failures: 0, failed: false };
 }
 
 export function beginBatch(e, part) {
@@ -28,13 +28,22 @@ export function beginBatch(e, part) {
 
 function checkStep(e, part) {
   const position = part.steps.length;
-  assert.equal(e.step, position, 'Skipped or repeated Omega step');
+  assert.equal(e.step, position + part.failures, 'Skipped or repeated Omega step');
   assert(position < roles.length, 'Unexpected extra step');
   assert.equal(roles[position], e.last);
   assert.deepEqual(e.next, roles.slice(position + 1, position + 2));
   const write = writes.get(position);
   if (write) assert(part.effects.has(write), 'Missing durable tool effect');
   part.steps.push(e.last);
+}
+
+function checkFailure(e, part) {
+  assert(!part.failed, 'Repeated failure without retry');
+  assert.equal(e.step, part.steps.length + part.failures, 'Unexpected failure step');
+  assert.equal(e.last, part.steps.at(-1), 'Failure checkpoint disagrees with last step');
+  assert.deepEqual(e.next, [], 'Failure checkpoint should have no pending next step');
+  part.failures++;
+  part.failed = true;
 }
 
 export function checkpoint(e, part) {
@@ -48,9 +57,13 @@ export function checkpoint(e, part) {
     checkStep(e, part);
     return;
   }
+  if (e.phase === 'failed') {
+    checkFailure(e, part);
+    return;
+  }
   assert.equal(e.phase, 'finished', 'Unknown checkpoint phase');
   assert.deepEqual(part.steps, roles);
-  assert.equal(e.step, roles.length - 1);
+  assert.equal(e.step, roles.length - 1 + part.failures);
   assert.equal(e.last, roles.at(-1));
   assert.deepEqual(e.next, []);
 }
@@ -102,9 +115,11 @@ export function observeWork(e, part) {
   );
   if (e.event === 'retry') {
     assert([1, 2].includes(e.retry), 'Unknown retry');
+    part.failed = false;
     part.retry = true;
     return;
   }
+  assert(!part.failed, 'Expected retry after failed checkpoint');
   const observe = work.get(e.event);
   assert(observe, 'Unknown journal event');
   observe(e, part);

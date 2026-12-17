@@ -1,0 +1,84 @@
+{
+  "manifest": {
+    "schema": 2,
+    "name": "gate-hold",
+    "model": "default_model",
+    "modelLabel": "Qwen2.5-Coder-1.5B-Instruct-4bit",
+    "target": 0,
+    "maximum": 3,
+    "recipe": "0ccee887ad750ad2e9480a03e2ce1f67e249568a9b6c8fe6f8de5fa009d0eba2",
+    "revision": "7e45c5d9219fea3addf20e04ec285957a5d55d99",
+    "gate": "HOLD",
+    "project": "chankrelune_next-tuesday",
+    "capture": {
+      "source": "https://sonarcloud.io",
+      "project": "chankrelune_next-tuesday",
+      "branch": "main",
+      "revision": "7e45c5d9219fea3addf20e04ec285957a5d55d99",
+      "id": "56e655ad-2037-4603-bf03-4f1c57687ca2",
+      "analysedAt": "2026-12-17T08:28:31+0000",
+      "capturedAt": "2026-12-17T08:39:03.126Z",
+      "lines": 7451,
+      "projectStatus": {
+        "status": "ERROR",
+        "conditions": [
+          {
+            "metricKey": "new_reliability_rating",
+            "status": "OK"
+          },
+          {
+            "metricKey": "new_security_rating",
+            "status": "OK"
+          },
+          {
+            "metricKey": "new_maintainability_rating",
+            "status": "OK"
+          },
+          {
+            "metricKey": "new_coverage",
+            "status": "ERROR"
+          },
+          {
+            "metricKey": "new_duplicated_lines_density",
+            "status": "OK"
+          },
+          {
+            "metricKey": "new_security_hotspots_reviewed",
+            "status": "OK"
+          }
+        ],
+        "ignoredConditions": false
+      }
+    },
+    "gatePolicy": {
+      "blocked": true,
+      "failed": [
+        "new_coverage"
+      ],
+      "action": "REVIEW_METRICS"
+    },
+    "evidence": "e708491ab0012c532ea990273a06d7552eaca88180e6bbb3baa027885a46cc34",
+    "size": 3,
+    "queue": "4d26e002f2e2438179286c4756977e34dc210ce83809f6b6dbec8f8731961801",
+    "versions": {
+      "node": "24.13.1",
+      "tz": "2025c",
+      "icu": "78.2",
+      "omega": "1.4.2"
+    },
+    "started": "2026-12-17T13:28:13.695Z"
+  },
+  "progress": {
+    "started": "2026-12-17T13:28:13.695Z",
+    "asOf": "2026-12-17T13:28:26.707Z",
+    "count": 3,
+    "parent": "2382fd1bf9d01f8e9ca9f42caedcb97b66c890d8393389d221fc0d9165ef06a9",
+    "jobsMs": 12917,
+    "total": 1556,
+    "failed": 162,
+    "held": 3,
+    "checked": 1556,
+    "skipped": 4,
+    "reason": "queue-complete"
+  }
+}

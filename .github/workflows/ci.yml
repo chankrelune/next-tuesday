@@ -41,6 +41,9 @@ jobs:
           npm run --silent export-check -- --input fixtures/export.json
           npm run --silent export-check -- --input fixtures/policy.json
           npm run verify -- runs/recovery
+          npm run verify -- runs/shift-v2
+          npm run verify -- runs/gate-pass
+          npm run verify -- runs/gate-hold
 
       - name: SonarQube Cloud Scan
         if: ${{ vars.SONAR_PROJECT_KEY != '' && vars.SONAR_ORGANIZATION != '' }}
