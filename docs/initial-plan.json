@@ -1,0 +1,20 @@
+{
+  "plan": [
+    {
+      "role": "scout",
+      "task": "Check if the timezone offset change affects the recurring meetings at 09:00 Tuesday."
+    },
+    {
+      "role": "replay",
+      "task": "Run the test using @js-temporal/polyfill with ZonedDateTime.add({ days: 7 }) for weekly intent and .add({ hours: 168 }) for elapsed intent."
+    },
+    {
+      "role": "reduce",
+      "task": "Analyze the test results to determine if the known broken library adds exactly 168 hours."
+    },
+    {
+      "role": "editor",
+      "task": "Create a crash-safe checkpoint and deduplication per case."
+    }
+  ]
+}

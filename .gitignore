@@ -1,0 +1,9 @@
+node_modules/
+.state/
+.local/
+.env*
+.nyc_output/
+coverage/
+.DS_Store
+*.log
+*.tmp
