@@ -5,6 +5,7 @@ export function registerTools(runtime, handlers) {
       description: `Calendar QA: ${name}`,
       inputSchema: { type: 'object', properties: { input: { type: 'string' } }, required: ['input'] },
       mutating: false,
+      annotations: { idempotent: true, destructive: false },
       execute: async ({ input }) => handler(input)
     });
   }

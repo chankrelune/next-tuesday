@@ -1,4 +1,4 @@
-import {AgentWorkflowRunner} from '@future-agi/omega-core';
+import { AgentWorkflowRunner, FileOmegaDurableTaskJournalStore } from '@future-agi/omega-core';
 import {atomicJson, readJson, fingerprint} from './store.mjs';
 
 export async function execute({ runtime, agents, graph, input, file, onSave }) {
@@ -12,7 +12,9 @@ export async function execute({ runtime, agents, graph, input, file, onSave }) {
     return saved.checkpoint.state.nodes;
   }
 
+  const journal = { store: new FileOmegaDurableTaskJournalStore(file + '.journal'), runId: key };
   const runner = new AgentWorkflowRunner({
+    journal,
     runtime,
     agents,
     durability: 'sync',
