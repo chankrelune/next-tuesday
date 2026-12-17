@@ -2,7 +2,7 @@ const data = document.getElementById('data');
 const source = await (await fetchBytes(data.textContent)).json();
 data.remove();
 
-async function fetchBytes(base64) {
+function fetchBytes(base64) {
   const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
   const raw = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
   return new Response(raw);
@@ -29,7 +29,11 @@ const state = {
 const tr = (en, zh) => (state.zh ? zh : en);
 const num = (n) => n.toLocaleString('en-US');
 const pad = (n) => String(n).padStart(2, '0');
-const sign = (n) => (n > 0 ? '+' + n : n < 0 ? '−' + Math.abs(n) : '0');
+function sign(n) {
+  if (n > 0) return '+' + n;
+  if (n < 0) return '−' + Math.abs(n);
+  return '0';
+}
 const short = (v, n = 12) => v.slice(0, n);
 const time = (iso) => iso.slice(11, 19);
 const span = (ms) =>
@@ -101,8 +105,8 @@ function expandable(title, children, open = false) {
   el.open = open;
   return el;
 }
-function svgElement(tag, attrs = {}, ...kids) {
-  const v = document.createElementNS('http://www.w3.org/2000/svg', tag);
+function svgElement(name, attrs = {}, ...kids) {
+  const v = document.createElementNS('http://www.w3.org/2000/svg', name);
   for (const [k, value] of Object.entries(attrs)) v.setAttribute(k, String(value));
   v.append(...kids);
   return v;
@@ -158,7 +162,7 @@ function copyBlock(content, title = promptText()) {
       } catch {
         const r = document.createRange();
         r.selectNodeContents(block);
-        const sel = window.getSelection();
+        const sel = globalThis.getSelection();
         sel.removeAllRanges();
         sel.addRange(r);
         b.textContent = tr('Selected · Ctrl/Cmd+C', '已选中，请按 Ctrl/Cmd+C');
@@ -182,7 +186,7 @@ function refresh(focus) {
 function navigate(page) {
   state.page = page;
   refresh('tab-' + page);
-  window.scrollTo({ top: 0, behavior: 'instant' });
+  globalThis.scrollTo({ top: 0, behavior: 'instant' });
 }
 function filterAndGo(kind) {
   Object.assign(state, { caseMode: 'records', year: 0, kind, offset: 0, search: '' });

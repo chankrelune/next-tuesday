@@ -32,8 +32,8 @@ function checkAttempts(attempts, starts) {
   let previous = -Infinity;
   for (const [i, a] of attempts.entries()) {
     assert(Number.isSafeInteger(a.pid) && a.pid > 0, 'Invalid process ID');
-    const start = recoveryTime(a.start),
-      end = recoveryTime(a.end);
+    const start = recoveryTime(a.start);
+    const end = recoveryTime(a.end);
     const began = recoveryTime(starts[i].at);
     assert(previous <= start && start <= began && began <= end, 'Attempt and journal times disagree');
     previous = end;

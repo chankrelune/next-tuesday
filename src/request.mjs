@@ -1,6 +1,10 @@
 import { spawnSync } from 'node:child_process';
+import { isAbsolute } from 'node:path';
 
 export function request(executable, args, prompt, invoke = spawnSync) {
+  if (typeof executable !== 'string' || !isAbsolute(executable)) {
+    throw new TypeError('Expected an absolute executable path');
+  }
   const result = invoke(executable, args, {
     input: prompt,
     encoding: 'utf8',

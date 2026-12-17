@@ -70,7 +70,7 @@ export function publicSnapshot(snapshot) {
 export function gatePolicy(gate, snapshot) {
   const blocked = !['PASS', 'MISSING'].includes(gate);
   const failed =
-    snapshot?.projectStatus?.conditions.filter((c) => c.status !== 'OK').map((c) => c.metricKey) ?? [];
+    snapshot?.projectStatus?.conditions?.filter((c) => c.status !== 'OK').map((c) => c.metricKey) ?? [];
   if (gate === 'MISSING') return { blocked, failed, action: 'LOCAL_ONLY' };
   if (gate === 'PASS') return { blocked, failed, action: 'REVIEW_ONLY' };
   if (gate === 'STALE') return { blocked, failed, action: 'REFRESH_ANALYSIS' };

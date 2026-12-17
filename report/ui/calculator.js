@@ -41,8 +41,10 @@ function initialCase(index = 0) {
 }
 const sandbox = initialCase();
 const resetCase = () => Object.assign(sandbox, initialCase());
-window.addEventListener('pagehide', resetCase);
-const demoZones = [...new Set([...rows.map((r) => r.zone), ...examples.map((x) => x[0]), 'UTC'])].sort();
+globalThis.addEventListener('pagehide', resetCase);
+const demoZones = [...new Set([...rows.map((r) => r.zone), ...examples.map((x) => x[0]), 'UTC'])].sort(
+  (a, b) => a.localeCompare(b)
+);
 function asWireRecord() {
   const { local, zone, weeks, intent, utc, policy } = sandbox;
   return {

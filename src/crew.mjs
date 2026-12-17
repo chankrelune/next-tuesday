@@ -6,7 +6,7 @@ export function registerTools(runtime, handlers) {
       inputSchema: { type: 'object', properties: { input: { type: 'string' } }, required: ['input'] },
       mutating: false,
       annotations: { idempotent: true, destructive: false },
-      execute: async ({ input }) => handler(input),
+      execute: ({ input }) => handler(input),
     });
   }
   return runtime;

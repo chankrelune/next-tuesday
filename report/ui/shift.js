@@ -36,12 +36,12 @@ function activity() {
       '每十分钟完成的样例，红色为有偏差的部分。'
     ),
   });
-  const w = 1000 / Math.max(n, 5),
-    gap = Math.min(6, w / 5);
+  const w = 1000 / Math.max(n, 5);
+  const gap = Math.min(6, w / 5);
   s.slots.forEach(({ at, cases, failed }, i) => {
-    const x = w * i + gap / 2,
-      height = (cases / high) * 106,
-      red = (failed / high) * 106;
+    const x = w * i + gap / 2;
+    const height = (cases / high) * 106;
+    const red = (failed / high) * 106;
     const g = svgElement(
       'g',
       {},
@@ -71,6 +71,23 @@ function activity() {
     )
   );
 }
+function stageSignal(r, decision, index) {
+  if (decision) return decision[1];
+  const fallback = [
+    null,
+    num(r.total),
+    null,
+    r.findings.length,
+    null,
+    r.repair?.[0] ? tr('Verified', '已复测') : '—',
+  ];
+  return fallback[index];
+}
+function shiftTitle() {
+  if (s.continuous) return tr('A full shift.', '一次完整长测');
+  if (s.complete) return tr('Target reached.', '已达到目标时长');
+  return tr('Run log.', '运行记录');
+}
 function pipeline() {
   const items = [
     [
@@ -92,16 +109,7 @@ function pipeline() {
     const id = name.toLowerCase();
     const done = recorded.find((e) => e.last === id);
     const decision = r.checks.find((q) => q[0] === id);
-    const output = decision
-      ? decision[1]
-      : [
-          null,
-          num(r.total),
-          null,
-          r.findings.length,
-          null,
-          r.repair?.[0] ? tr('Verified', '已复测') : '—',
-        ][i];
+    const output = stageSignal(r, decision, i);
     return div(
       'event',
       mono(done ? time(done.utc) : '—'),
@@ -128,11 +136,7 @@ function pipeline() {
   );
 }
 function shift() {
-  const title = s.continuous
-    ? tr('A full shift.', '一次完整长测')
-    : s.complete
-      ? tr('Target reached.', '已达到目标时长')
-      : tr('Run log.', '运行记录');
+  const title = shiftTitle();
   return [
     top(
       title,

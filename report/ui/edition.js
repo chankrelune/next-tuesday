@@ -15,6 +15,7 @@ import {
   h3,
   jump,
   label,
+  manifest,
   mono,
   navigate,
   num,
@@ -25,6 +26,7 @@ import {
   refresh,
   rows,
   s,
+  short,
   sign,
   span,
   state,
@@ -324,6 +326,17 @@ function policyCard(r) {
   addPolicyLink(main, r);
   return main;
 }
+function gateSummary() {
+  const labels = {
+    PASS: tr('Passed', '已通过'),
+    HOLD: tr('Blocked', '未通过'),
+    STALE: tr('Out of date', '版本不符'),
+    MISSING: tr('Local only', '仅本地复测'),
+  };
+  const labelText = labels[manifest.gate] || manifest.gate;
+  if (manifest.capture?.id) return labelText + ' · ' + short(manifest.capture.id, 14);
+  return labelText;
+}
 function morning() {
   const r = state.row;
   const v = chosen();
@@ -345,8 +358,19 @@ function morning() {
           ' 批需要进一步排查。'
       )
     ),
+    pair('SonarQube · main', mono(gateSummary())),
     jump(tr('Review evidence', '查看复测证据'), 'review')
   );
+  const destinationNote =
+    manifest.schema === 2
+      ? tr(
+          'Each batch also records target-time policy questions alongside the compatible numeric baseline.',
+          '每批同时单独记录目标时刻待判问题，并保留兼容规则下的原始数值对照。'
+        )
+      : tr(
+          'The original run used Temporal’s compatible rule at the destination.',
+          '原始长测在目标时刻采用 Temporal 默认的 compatible 规则。'
+        );
   return [
     strip(),
     presets(),
@@ -357,10 +381,9 @@ function morning() {
       tr(
         '¹ Unique local start times requiring a choice. ' +
           num(s.skipped) +
-          ' inputs were excluded from the measured total. The original run used Temporal’s compatible rule at the destination.',
-        '¹ 按地区和起始时间去重。共 ' +
-          num(s.skipped) +
-          ' 条输入未计入实测样例。原始长测在目标时刻采用 Temporal 默认的 compatible 规则。'
+          ' inputs were excluded from the measured total. ' +
+          destinationNote,
+        '¹ 按地区和起始时间去重。共 ' + num(s.skipped) + ' 条输入未计入实测样例。' + destinationNote
       )
     ),
   ];

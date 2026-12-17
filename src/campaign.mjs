@@ -127,6 +127,22 @@ function startCounts(details, recipe, state) {
     skipped: 0,
   };
 }
+function seedProgress(details, recipe, state) {
+  const progress = startCounts(details, recipe, state);
+  for (const row of state.rows) {
+    progress.checked += row.checked;
+    progress.skipped += row.skipped.length;
+  }
+  return progress;
+}
+function stopReason(halted, reached) {
+  if (halted) return 'stopped';
+  if (reached) return 'target-met';
+  return 'queue-complete';
+}
+function assertDurationMet(target, reached, halted) {
+  if (target && !reached && !halted) throw new Error('Queue exhausted before requested duration');
+}
 function book(progress, row, digest) {
   progress.count++;
   progress.parent = digest;
@@ -155,11 +171,7 @@ export async function campaign(options, output, halt = () => false) {
         throw new Error('Queue exhausted before requested duration');
       return saved;
     }
-    const progress = startCounts(details, recipe, state);
-    for (const row of state.rows) {
-      progress.checked += row.checked;
-      progress.skipped += row.skipped.length;
-    }
+    const progress = seedProgress(details, recipe, state);
     const ctx = { root, options, recipe, emit, attempt };
     emit('start', {
       name: recipe.name,
@@ -179,11 +191,10 @@ export async function campaign(options, output, halt = () => false) {
       book(progress, row, digest);
       atomicJson(file, progress);
     }
-    const reason = halt() ? 'stopped' : reached() ? 'target-met' : 'queue-complete';
+    const reason = stopReason(halt(), reached());
     atomicJson(file, { ...progress, reason });
     emit('stop', { reason, ...progress });
-    if (options.target && !reached() && !halt())
-      throw new Error('Queue exhausted before requested duration');
+    assertDurationMet(options.target, reached(), halt());
     return progress;
   } finally {
     release();

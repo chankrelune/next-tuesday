@@ -2,7 +2,7 @@
 
 These are selected working drafts. The final implementation includes edits and additional code. A raw model answer can be incomplete or wrong. Never run code from a transcript.
 
-The project used Tirion in offline mode with a local Qwen2.5-Coder-1.5B-Instruct-4bit model. Tool access was disabled. Structured prompts specified interfaces, constraints and sometimes individual expressions. Ask and Build refer to CLI modes. Integration, tests, error handling and the report used OpenAI Codex as well.
+The project used Tirion in offline mode with a local Qwen2.5-Coder-1.5B-Instruct-4bit model. Tool access was disabled. Structured prompts specified interfaces, constraints and sometimes individual expressions. Ask and Build refer to CLI modes. Integration, tests, error handling and the report used OpenAI Codex in Round 1 and Google Antigravity in Round 2 (SonarQube quality-gate hardening, full UI/resumption coverage and schema-2 operations).
 
 The file [drafts.ndjson](drafts.ndjson) preserves the submitted text, returned text, mode, usage counters, UTC start and finish for each selected draft. There is one JSON object per line. The numeric labels refer to a larger development log. They skip discarded experiments. Launcher metadata, session identifiers, machine paths, account information and the unedited process logs stay off the public repository.
 
@@ -59,3 +59,15 @@ For a conservative comparison, [syntax.json](syntax.json) reports the outcome of
 | 49 | 03:57:10 – 03:57:22 | ask | `src/log.mjs` | Same bytes |
 | 50 | 03:57:27 – 03:57:41 | ask | `src/years.mjs` | Edited |
 | 51 | 03:57:44 – 03:57:57 | ask | `src/running.mjs` | Edited |
+
+## Round 2 hardening drafts (`drafts-v2.ndjson`)
+
+After the Round 1 baseline (`a25a03bd7ad5f4b8ae3285bd40eec89a0acde0da`), offline Tirion with local Qwen2.5-Coder-1.5B-Instruct-4bit drafted targeted v2 quality-gate, recovery-revision, security-guard and resumption-test updates recorded in [drafts-v2.ndjson](drafts-v2.ndjson). As in Round 1, every draft underwent manual engineering review before integration.
+
+| ID | Mode | Target | Review outcome |
+| --- | --- | --- | --- |
+| `v2-01b` | ask | `report/boundaries.mjs` | Edited — kept `slotSpec()`/`slots()` structure, restored Temporal `PlainDate` comparison and stepping |
+| `v2-03` | ask | `tools/cut-power.mjs` | Edited — kept `parseRevision()`/`buildRunArgs()`, removed self-import and supported both `--revision` forms |
+| `v2-04b` | ask | `test/run-resume.test.mjs` | Edited — fixed imports, expanded mid-graph Omega resume, failure, cut-power and `sonar.mjs` tests |
+| `v2-05` | ask | `src/request.mjs` | Edited — integrated `isAbsolute(executable)` guard while preserving spawn options and JSONL parsing |
+

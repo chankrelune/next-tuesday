@@ -19,7 +19,7 @@ export function minimize(stats, focus, schedule) {
     });
   });
   if (focus === 'TIMER') {
-    findings.sort((a, b) => a.timerPassed - b.timerPassed);
+    findings.sort((a, b) => Number(a.timerPassed) - Number(b.timerPassed));
   }
   return findings;
 }

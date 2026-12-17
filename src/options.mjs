@@ -9,6 +9,15 @@ function whole(value, name, lower, upper) {
   return number;
 }
 
+function loadGateData(gatePath, project, revision) {
+  const gateData = gatePath ? readJson(gatePath) : null;
+  if (gatePath && !gateData) throw new Error('Missing gate capture');
+  if (gateData && (!project || revision === 'local'))
+    throw new Error('--gate requires --project and --revision');
+  if (!gateData && project) throw new Error('--project requires --gate');
+  return gateData;
+}
+
 export function options(args) {
   const entries = [
     'name',
@@ -38,11 +47,7 @@ export function options(args) {
     throw new TypeError('Expected a commit SHA');
   const target = whole(values['work-seconds'] ?? 0, 'work-seconds', 0, 86400) * 1000;
   const maximum = whole(values.limit ?? (target ? 30000 : 3), 'limit', 1, 30000);
-  const gateData = values.gate ? readJson(values.gate) : null;
-  if (values.gate && !gateData) throw new Error('Missing gate capture');
-  if (gateData && (!values.project || revision === 'local'))
-    throw new Error('--gate requires --project and --revision');
-  if (!gateData && values.project) throw new Error('--project requires --gate');
+  const gateData = loadGateData(values.gate, values.project, revision);
   return {
     project: values.project,
     action: positionals[0],

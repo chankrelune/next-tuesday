@@ -11,7 +11,7 @@
     "test": "node --test --test-concurrency=1 test/*.test.mjs",
     "start": "node src/cli.mjs",
     "cut-power": "node tools/cut-power.mjs",
-    "coverage": "node --experimental-test-coverage --test-coverage-include=\"src/**/*.mjs\" --test-coverage-include=\"report/**/*.mjs\" --test-coverage-include=\"tools/**/*.mjs\" --test-reporter=lcov --test-reporter-destination=coverage/lcov.info --test-reporter=spec --test-reporter-destination=stdout --test --test-concurrency=1 test/*.test.mjs",
+    "coverage": "node --experimental-test-coverage --test-coverage-include=\"src/**/*.mjs\" --test-coverage-include=\"report/**/*.mjs\" --test-coverage-include=\"report/ui/**/*.js\" --test-coverage-include=\"tools/**/*.mjs\" --test-coverage-include=\"fixtures/**/*.mjs\" --test-reporter=lcov --test-reporter-destination=coverage/lcov.info --test-reporter=spec --test-reporter-destination=stdout --test --test-concurrency=1 test/*.test.mjs",
     "precoverage": "node -e \"require('node:fs').mkdirSync('coverage',{recursive:true})\"",
     "report": "node report/render.mjs",
     "verify": "node report/validate.mjs",

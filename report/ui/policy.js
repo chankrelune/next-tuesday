@@ -10,6 +10,7 @@ import {
   group,
   h2,
   label,
+  manifest,
   mono,
   navigate,
   num,
@@ -50,9 +51,9 @@ for (const entry of destinations) {
   if (!groupedByZone.has(key)) groupedByZone.set(key, []);
   groupedByZone.get(key).push(entry);
 }
-const sortedPlaces = [...groupedByZone.keys()].sort();
-for (const group of groupedByZone.values())
-  group.sort((a, b) => a.requested.localeCompare(b.requested) || a.weeks - b.weeks);
+const sortedPlaces = [...groupedByZone.keys()].sort((a, b) => a.localeCompare(b));
+for (const entries of groupedByZone.values())
+  entries.sort((a, b) => a.requested.localeCompare(b.requested) || a.weeks - b.weeks);
 
 function inspectBoundary(r) {
   state.boundary = targetIndex.get(r.index)?.[0] ?? 0;
@@ -114,6 +115,11 @@ function targetNavigation(item) {
   times.id = 'policy-slot';
   return div('target-list', quick, div('target-picks', area, times));
 }
+function branchStroke(key) {
+  if (state.resolve === key) return 'var(--red)';
+  if (state.resolve === 'undecided') return 'var(--quiet)';
+  return 'var(--line)';
+}
 function branchLines() {
   const attrs = {
     fill: 'none',
@@ -129,12 +135,7 @@ function branchLines() {
   });
   for (const [i, key] of ['earlier', 'later'].entries()) {
     const y = i ? 151 : 49;
-    const stroke =
-      state.resolve === key
-        ? 'var(--red)'
-        : state.resolve === 'undecided'
-          ? 'var(--quiet)'
-          : 'var(--line)';
+    const stroke = branchStroke(key);
     svg.append(
       svgElement('path', { ...attrs, stroke, d: 'M4 100 H25 C67 100 49 ' + y + ' 91 ' + y + ' H119' }),
       svgElement('circle', { cx: 119, cy: y, r: 4, fill: stroke })
@@ -299,14 +300,20 @@ function coverageNote() {
       '.',
     '复查按原时区库版本 ' + audit.versions.tz + ' 枚举时钟变化，再核对本次实际抽样的目标时刻。'
   );
-  const extra = tr(
-    'In ' +
-      num(n) +
-      ' batches Scout’s four offset samples looked flat, although the clock changed at other dates. The original sample schedule is preserved.',
-    '有 ' +
-      num(n) +
-      ' 批在 Scout 抽查的四个日期偏移量都一样，其他日期却发生了变化。报告保留了长测当时采用的采样方案。'
-  );
+  const extra =
+    manifest.schema === 2 && n === 0
+      ? tr(
+          'In this schema 2 run, Scout inspected every time-zone transition directly instead of sampling four dates. Zero batches missed a transition.',
+          '本轮 schema 2 运行由 Scout 直接遍历全部调钟日，不再只抽查四个季度日期。漏掉变化的批次为 0。'
+        )
+      : tr(
+          'In ' +
+            num(n) +
+            ' batches Scout’s four offset samples looked flat, although the clock changed at other dates. The original sample schedule is preserved.',
+          '有 ' +
+            num(n) +
+            ' 批在 Scout 抽查的四个日期偏移量都一样，其他日期却发生了变化。报告保留了长测当时采用的采样方案。'
+        );
   return expandable(
     tr('How the sample was checked', '查看复查范围和抽样盲点'),
     div(

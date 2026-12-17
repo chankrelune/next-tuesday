@@ -12,9 +12,32 @@ import { atomicJson, readJson, fingerprint } from '../src/store.mjs';
 import { campaign, examine, workspace, batchPath } from '../src/campaign.mjs';
 
 const cli = fileURLToPath(import.meta.url);
+const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
 const worker = process.argv[2] === '--isolated-child' && Boolean(process.send);
 const utc = () => new Date().toISOString();
-function wantsCut(row, point) {
+const commitSha = /^[0-9a-f]{40}$/;
+
+export function parseRevision(argv) {
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    let value = null;
+    if (arg === '--revision') value = argv[i + 1] ?? '';
+    else if (arg.startsWith('--revision=')) value = arg.slice('--revision='.length);
+    if (value !== null) {
+      if (value !== 'local' && !commitSha.test(value)) {
+        throw new TypeError('Expected local or a 40-character commit SHA');
+      }
+      return value;
+    }
+  }
+  return 'local';
+}
+
+export function buildRunArgs(name, revision, modelLabel) {
+  return ['run', '--name', name, '--limit', '3', '--revision', revision, '--model-label', modelLabel];
+}
+
+export function wantsCut(row, point) {
   switch (point) {
     case 'effect':
       return row.index === 0 && row.event === 'effect' && row.stage === 'observations';
@@ -28,16 +51,10 @@ function wantsCut(row, point) {
 }
 
 async function childRun() {
-  const [point, name] = process.argv.slice(3);
-  const settings = options([
-    'run',
-    '--name',
-    name,
-    '--limit',
-    '3',
-    '--model-label',
-    process.env.LOCAL_MODEL_LABEL || 'user-supplied local model',
-  ]);
+  const [point, name, revision = 'local'] = process.argv.slice(3);
+  const settings = options(
+    buildRunArgs(name, revision, process.env.LOCAL_MODEL_LABEL || 'user-supplied local model')
+  );
   await campaign(settings, (row) => {
     if (wantsCut(row, point)) {
       // Freeze inside the synchronous observer. The parent reads the event
@@ -55,9 +72,9 @@ function capture(file) {
   };
 }
 
-async function attempt(name, point) {
+async function attempt(name, point, revision) {
   const start = utc();
-  const child = spawn(process.execPath, [cli, '--isolated-child', point, name], {
+  const child = spawn(process.execPath, [cli, '--isolated-child', point, name, revision], {
     stdio: ['ignore', 'ignore', 'inherit', 'ipc'],
   });
   let hit;
@@ -80,7 +97,7 @@ async function attempt(name, point) {
   return row;
 }
 
-async function verify() {
+async function verify(revision = parseRevision(process.argv.slice(2))) {
   if (process.platform === 'win32') throw new Error('This harness needs POSIX process signals');
   const name = 'cut-' + randomUUID().slice(0, 12);
   const root = workspace(name);
@@ -90,25 +107,25 @@ async function verify() {
   const checkpoint = (n) => readJson(join(job(n), 'omega.json')).checkpoint;
   const row = (n) => join(root, 'rows', String(n).padStart(6, '0') + '.json');
 
-  attempts.push(await attempt(name, 'effect'));
+  attempts.push(await attempt(name, 'effect', revision));
   const firstNode = checkpoint(0).state.nodes.scout.id;
   const effect = join(job(0), 'observations.json');
   const before = capture(effect);
   assert.deepEqual(checkpoint(0).completedNodeIds, ['scout']);
 
-  attempts.push(await attempt(name, 'render'));
+  attempts.push(await attempt(name, 'render', revision));
   assert.equal(checkpoint(0).state.nodes.scout.id, firstNode);
   assert.deepEqual(capture(effect), before);
   assert.equal(examine(root).state.index, 2);
   assert.equal(readJson(join(root, 'progress.json')).count, 1);
   const committed = [capture(row(0)), capture(row(1))];
 
-  attempts.push(await attempt(name, 'checkpoint'));
+  attempts.push(await attempt(name, 'checkpoint', revision));
   const partial = checkpoint(2);
   const prefix = partial.completedNodeIds;
   assert.deepEqual(prefix, ['scout', 'scan', 'triage']);
 
-  attempts.push(await attempt(name, 'normal'));
+  attempts.push(await attempt(name, 'normal', revision));
   assert.deepEqual([capture(row(0)), capture(row(1))], committed);
   for (const id of prefix) assert.equal(partial.state.nodes[id].id, checkpoint(2).state.nodes[id].id);
   const { state, details } = examine(root);
@@ -146,6 +163,8 @@ async function verify() {
     JSON.stringify({ name, starts, commits, total: details.total, verified: true, head: state.parent })
   );
 }
-process.umask(0o077);
-if (worker) await childRun();
-else await verify();
+if (isMain) {
+  process.umask(0o077);
+  if (worker) await childRun();
+  else await verify();
+}

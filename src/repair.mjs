@@ -48,7 +48,7 @@ export function recognized(text) {
   return matchProposal(text, candidate) !== null;
 }
 
-export async function propose(folder, evidence, executable, onEvent, ask = request) {
+export function propose(folder, evidence, executable, onEvent, ask = request) {
   if (fingerprint(baseline) !== allowedFixture)
     return { accepted: false, reason: 'Custom scheduler: request manual review', key: repairKey };
   if (!executable) return { accepted: false, reason: 'No offline Tirion configured', key: repairKey };

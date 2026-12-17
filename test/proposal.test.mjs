@@ -131,8 +131,8 @@ const complete = line({ data: { outcome: { status: 'completed' } } });
 const delta = (s) => line({ type: 'text_delta', data: s });
 const usage = line({ type: 'session_usage', data: { cost: { input_tokens: 9, output_tokens: 4 } } });
 const simulate = (stdout) =>
-  request('unused', [], 'prompt', (cmd, args, o) => {
-    assert.equal(cmd, 'unused');
+  request('/unused/tirion', [], 'prompt', (cmd, args, o) => {
+    assert.equal(cmd, '/unused/tirion');
     assert.equal(o.env.TIRION_OFFLINE, '1');
     assert.equal(o.env.DO_NOT_TRACK, '1');
     assert.equal(o.env.SHELL, undefined);
@@ -149,5 +149,7 @@ test('Only a completed Tirion stream with content produces a proposal', () => {
   assert.throws(() => simulate(complete), /No Tirion proposal/);
   assert.throws(() => simulate(delta('abc')), /did not finish/);
   assert.throws(() => simulate('invalid'), SyntaxError);
-  assert.throws(() => request('', [], '', () => ({ status: 2 })), /status 2/);
+  assert.throws(() => request('relative/tirion', [], 'prompt', () => ({ status: 0 })), TypeError);
+  assert.throws(() => request('', [], '', () => ({ status: 2 })), TypeError);
+  assert.throws(() => request('/unused/tirion', [], '', () => ({ status: 2 })), /status 2/);
 });

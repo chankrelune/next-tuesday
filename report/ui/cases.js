@@ -50,6 +50,11 @@ function matching() {
         tag(r.index) === q)
   );
 }
+function statusClass(status) {
+  if (status === 'CLEAN') return 'ok';
+  if (status === 'HOLD') return 'error';
+  return 'hold';
+}
 function resultRow(r) {
   const label = city(r.zone) + ' · ' + r.year;
   const b = button(
@@ -62,10 +67,7 @@ function resultRow(r) {
     'row' + r.index
   );
   const list = r.findings.map((f) => sign(f.drift)).join(' / ');
-  const result = tx(
-    'state ' + (r.status === 'CLEAN' ? 'ok' : r.status === 'HOLD' ? 'error' : 'hold'),
-    statusText(r.status)
-  );
+  const result = tx('state ' + statusClass(r.status), statusText(r.status));
   return element(
     'tr',
     '',
@@ -86,10 +88,10 @@ function resultRow(r) {
   );
 }
 function caseGrid(target) {
-  const matches = matching(),
-    n = matches.length;
-  const from = state.offset,
-    until = Math.min(n, from + state.limit);
+  const matches = matching();
+  const n = matches.length;
+  const from = state.offset;
+  const until = Math.min(n, from + state.limit);
   const step = (by, id) => {
     state.offset += by * state.limit;
     caseGrid(target);

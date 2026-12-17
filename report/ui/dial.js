@@ -30,8 +30,8 @@ function hand(angle, length, width, cls) {
 function arc(start, amount) {
   const turn = Math.min(359.98, Math.abs(amount));
   const end = start + (amount < 0 ? -turn : turn);
-  const a = polar(start, 157),
-    b = polar(end, 157);
+  const a = polar(start, 157);
+  const b = polar(end, 157);
   const degrees = turn > 180 ? 1 : 0;
   const right = amount < 0 ? 0 : 1;
   return svgElement('path', {

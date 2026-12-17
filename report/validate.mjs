@@ -25,8 +25,8 @@ function jobIntegrity(item, manifest, previous) {
       assert.equal(r.patch, null);
     }
   }
-  const start = Date.parse(r.opened),
-    end = Date.parse(r.closed);
+  const start = Date.parse(r.opened);
+  const end = Date.parse(r.closed);
   assert(
     Number.isSafeInteger(r.jobsMs) && r.jobsMs >= 0 && r.jobsMs <= 300000,
     'Unreasonable time credit'
@@ -45,9 +45,9 @@ function jobIntegrity(item, manifest, previous) {
 
 export async function* verifyRows(dir, manifest, progress, t, collect) {
   const seen = new Set();
-  let parent = null,
-    index = 0,
-    last = Date.parse(manifest.started);
+  let parent = null;
+  let index = 0;
+  let last = Date.parse(manifest.started);
   for await (const entry of lines(join(dir, 'rows.ndjson.gz'))) {
     const { result, digest } = entry;
     assert.equal(entry.index, index);
@@ -126,9 +126,9 @@ async function oneRun(dir, retain) {
   const { manifest, progress } = readJson(join(dir, 'run.json'));
   checkCapture(manifest);
   const t = accumulator();
-  const rows = [],
-    keys = new Set(),
-    modules = new Set();
+  const rows = [];
+  const keys = new Set();
+  const modules = new Set();
   const stream = verifyRows(dir, manifest, progress, t, (entry) => {
     const r = entry.result;
     if (r.patch) {

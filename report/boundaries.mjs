@@ -42,6 +42,13 @@ function changes(zone, year) {
   return out;
 }
 
+function slotSpec(dayOfWeek, route) {
+  if (dayOfWeek === 2) return { clock: '09:00', weeks: [1, 4, 13, 26], anchor: 0 };
+  if (route === 'SHIFT' && dayOfWeek === 7) return { clock: '01:30', weeks: [1], anchor: 5 };
+  if (route !== 'SHIFT' && dayOfWeek === 1) return { clock: '23:45', weeks: [1], anchor: -1 };
+  return null;
+}
+
 function* slots(transition, route) {
   const { from, until } = transition;
   for (
@@ -49,13 +56,11 @@ function* slots(transition, route) {
     T.PlainDate.compare(d, until.toPlainDate()) <= 0;
     d = d.add({ days: 1 })
   ) {
-    const extra = route === 'SHIFT' ? 5 : -1;
-    const additional = d.dayOfWeek === extra + 2;
-    if (d.dayOfWeek !== 2 && !additional) continue;
-    const clock = additional ? (extra === 5 ? '01:30' : '23:45') : '09:00';
-    const target = d.toPlainDateTime(clock);
+    const spec = slotSpec(d.dayOfWeek, route);
+    if (!spec) continue;
+    const target = d.toPlainDateTime(spec.clock);
     if (byLocal(target, from) < 0 || byLocal(target, until) >= 0) continue;
-    yield { target, weeks: additional ? [1] : [1, 4, 13, 26], anchor: additional ? extra : 0 };
+    yield { target, weeks: spec.weeks, anchor: spec.anchor };
   }
 }
 

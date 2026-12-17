@@ -4,6 +4,11 @@ import { fileURLToPath } from 'node:url';
 import { fingerprint } from './store.mjs';
 import { gateStatus, publicSnapshot, gatePolicy, identifier } from './gate.mjs';
 
+function byAscii(left, right) {
+  if (left < right) return -1;
+  return left > right ? 1 : 0;
+}
+
 const base = fileURLToPath(new URL('../', import.meta.url));
 export function recipe() {
   const files = ['package-lock.json', 'docs/agent.md', 'docs/repair.txt'];
@@ -15,7 +20,7 @@ export function recipe() {
     );
   }
   return fingerprint(
-    files.sort().map((path) => [path, fingerprint(readFileSync(join(base, path), 'utf8'))])
+    files.sort(byAscii).map((path) => [path, fingerprint(readFileSync(join(base, path), 'utf8'))])
   );
 }
 export function manifest(options, items) {

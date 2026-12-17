@@ -7,5 +7,5 @@ export function choose(text, allowed, fallback) {
 }
 
 export function brief(text) {
-  return text.replace(/\s+/g, ' ').trim().slice(0, 140);
+  return text.replaceAll(/\s+/g, ' ').trim().slice(0, 140);
 }

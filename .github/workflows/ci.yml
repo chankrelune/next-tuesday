@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies from lockfile
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Run test suite with LCOV coverage
+        env:
+          TZ: UTC
+          OMEGA_TELEMETRY_DISABLED: '1'
+          TIRION_OFFLINE: '1'
+          DO_NOT_TRACK: '1'
+        run: npm run coverage
+
+      - name: Verify bundled sample checks and archived packs
+        env:
+          TZ: UTC
+        run: |
+          npm run --silent export-check -- --input fixtures/export.json
+          npm run --silent export-check -- --input fixtures/policy.json
+          npm run verify -- runs/recovery
+
+      - name: SonarQube Cloud Scan
+        if: ${{ vars.SONAR_PROJECT_KEY != '' && vars.SONAR_ORGANIZATION != '' && secrets.SONAR_TOKEN != '' }}
+        uses: SonarSource/sonarqube-scan-action@v5
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY }}
+            -Dsonar.organization=${{ vars.SONAR_ORGANIZATION }}

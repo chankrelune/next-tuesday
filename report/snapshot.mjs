@@ -28,8 +28,9 @@ function* committed(src, count) {
 }
 
 async function* journal(src, progress, keys) {
+  const raw = createReadStream(join(src, 'events.ndjson'));
   const events = createInterface({
-    input: createReadStream(join(src, 'events.ndjson')),
+    input: raw,
     crlfDelay: Infinity,
   });
   try {
@@ -51,6 +52,7 @@ async function* journal(src, progress, keys) {
     throw new Error('Journal prefix is not yet complete');
   } finally {
     events.close();
+    raw.destroy();
   }
 }
 

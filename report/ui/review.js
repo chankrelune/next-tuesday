@@ -55,16 +55,18 @@ function selectionNote(approved) {
       : tr('Selected module', '匹配的模块');
   return expandable(title, element('pre', 'raw', approved.answer));
 }
+function lineClass(line) {
+  if (line.includes('days:')) return 'added';
+  if (line.includes('hours:')) return 'kept';
+  return '';
+}
 function repairBoard() {
   const approved = proposal?.history.find((item) => item.accepted);
   const snippet = approved?.code;
   const lines = snippet
     ?.trimEnd()
     .split('\n')
-    .map((line) => {
-      const cls = line.includes('days:') ? 'added' : line.includes('hours:') ? 'kept' : '';
-      return div(cls, line);
-    });
+    .map((line) => div(lineClass(line), line));
   return div(
     'review-board',
     div(
@@ -99,18 +101,21 @@ function repairBoard() {
 }
 function gateDetails() {
   if (!manifest.capture) return null;
-  const { project, id, analysedAt, lines, projectStatus } = manifest.capture;
+  const { source, project, id, analysedAt, capturedAt, lines, projectStatus } = manifest.capture;
   return expandable(
     tr('View main analysis', '查看主分支检查'),
     div(
       'proof-block',
+      pair(tr('Service', '服务'), code(source)),
       pair(tr('Project', '项目'), code(project)),
       pair(tr('Analysis', '检查编号'), code(id)),
-      pair(tr('Time', '检查时间'), mono(analysedAt)),
+      pair(tr('Analysed', '分析时间'), mono(analysedAt)),
+      pair(tr('Captured', '读取时间'), mono(capturedAt)),
       pair(tr('Lines of code', '代码行数'), num(lines)),
       pair(tr('Workflow action', '工作流动作'), code(manifest.gatePolicy.action)),
       ...projectStatus.conditions.map((c) => pair(c.metricKey, code(c.status)))
-    )
+    ),
+    true
   );
 }
 function release() {

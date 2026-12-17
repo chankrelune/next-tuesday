@@ -2,23 +2,24 @@ import { strict as assert } from 'node:assert';
 import { createReadStream } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { createGunzip } from 'node:zlib';
-import { pipeline } from 'node:stream';
 import { join } from 'node:path';
 import { beginBatch, observeWork, emptyPart, roles } from './protocol.mjs';
 import { fingerprint } from '../src/store.mjs';
 
 export async function* lines(path) {
   const raw = createReadStream(path);
-  const stream = pipeline(raw, createGunzip(), () => {});
-  const lines = createInterface({ input: stream, crlfDelay: Infinity });
+  const gunzip = createGunzip();
+  raw.on('error', (error) => gunzip.destroy(error));
+  const stream = raw.pipe(gunzip);
+  const reader = createInterface({ input: stream, crlfDelay: Infinity });
   try {
-    for await (const line of lines) {
+    for await (const line of reader) {
       if (!line.trim()) continue;
       yield JSON.parse(line);
     }
   } finally {
-    lines.close();
-    stream.destroy();
+    reader.close();
+    gunzip.destroy();
     raw.destroy();
   }
 }
@@ -113,7 +114,7 @@ async function began(e, cursor, rows, manifest) {
   cursor.attempt = e.attempt;
 }
 
-async function workEvent(e, cursor, rows, manifest) {
+function workEvent(e, cursor, rows, manifest) {
   assert.equal(e.index, cursor.index, 'Batch order changed');
   if (e.index === 0) cursor.trace.push(e);
   const part = cursor.part;
@@ -131,8 +132,8 @@ async function workEvent(e, cursor, rows, manifest) {
 }
 
 export async function checkJournal(dir, manifest, progress, t, rows) {
-  let last = Date.parse(manifest.started),
-    stopped = null;
+  let last = Date.parse(manifest.started);
+  let stopped = null;
   const cursor = { index: 0, parent: null, part: emptyPart(), trace: [], attempts: new Set() };
   for await (const e of lines(join(dir, 'events.ndjson.gz'))) {
     const at = Date.parse(e.utc);

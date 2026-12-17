@@ -9,10 +9,10 @@ export function running(pid) {
   } catch (error) {
     if (error.code === 'ESRCH') {
       return false;
-    } else if (error.code === 'EPERM') {
-      return true;
-    } else {
-      throw error;
     }
+    if (error.code === 'EPERM') {
+      return true;
+    }
+    throw error;
   }
 }
